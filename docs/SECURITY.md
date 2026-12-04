@@ -1,0 +1,21 @@
+# Security Architecture — Enterprise HRMS
+
+## 1. Credential & Database Isolation
+- Neon PostgreSQL `DATABASE_URL`, `AUTH_SECRET`, and `INITIAL_SETUP_TOKEN` exist exclusively in `backend/.env`.
+- `frontend/` has zero access to Prisma, PostgreSQL, password hashes, or private storage files.
+
+## 2. Authentication & Session Controls
+- **Hashing:** `bcryptjs` (cost factor `12`).
+- **Cookies:** Encrypted Auth.js v5 JWT stored in HTTP-only `SameSite=Lax` cookie (`8h` standard, `30d` when Remember Me is selected).
+- **Live Account Validation:** `getServerSessionUser()` re-queries `User.status` and `Role.code` from Neon PostgreSQL so deactivated accounts are blocked immediately.
+- **Rate Limiting:** Login and password-reset endpoints are protected by `InMemoryRateLimiter` (`AUTH_RATE_LIMIT`).
+
+## 3. Server-Side RBAC Matrix
+- Every protected endpoint enforces `requireApiAuth()` / `requireApiPermission()` (checking PostgreSQL `RolePermission`) and record-level ownership:
+  - `ADMIN`: Full organizational, employee, role, and audit access.
+  - `MANAGER`: Strictly scoped to `ReportingManager` assigned subordinates (`isEmployeeAssignedToManager`); `403 Forbidden` on unassigned employees and admin endpoints.
+  - `EMPLOYEE`: Strictly scoped to own profile (`GET/PATCH /api/employees/me` or own ID); `403 Forbidden` on employee lists, other profiles, and admin endpoints.
+
+## 4. Audit Logging & Storage
+- All authentication events (`LOGIN_SUCCESS`, `LOGIN_FAILURE`, `LOGOUT`), HR mutations, manager assignments, and RBAC permission updates are recorded in `AuditLog` without logging passwords or tokens.
+- Profile photos are validated (PNG/JPEG/WebP, max 5 MB) and stored in `backend/storage/employee-photos/` outside public directories.

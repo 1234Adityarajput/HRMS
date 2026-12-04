@@ -1,0 +1,1025 @@
+// =============================================================================
+// ENTERPRISE HRMS - PRISMA 7 DATABASE SCHEMA
+// Architecture: Single-company IT organization with branches, departments,
+// designations, reporting hierarchy, RBAC, and immutable audit trail.
+// Note: Financial fields in future payroll/expense modules MUST use Decimal.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =============================================================================
+// ENUMS
+// =============================================================================
+
+enum SystemRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  CONSULTANT
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  PROBATION
+  ON_LEAVE
+  NOTICE_PERIOD
+  TERMINATED
+  RESIGNED
+}
+
+enum WorkMode {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum ReportingType {
+  PRIMARY
+  DOTTED_LINE
+  PROJECT
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  ACTIVATE
+  DEACTIVATE
+  LOGIN_SUCCESS
+  LOGIN_FAILURE
+  LOGOUT
+  PASSWORD_RESET_REQUEST
+  PASSWORD_RESET_COMPLETE
+  ROLE_CHANGE
+  PERMISSION_CHANGE
+  STATUS_CHANGE
+  MANAGER_ASSIGN
+  CHECK_IN
+  CHECK_OUT
+  BREAK_START
+  BREAK_END
+  ATTENDANCE_CORRECTION
+  MANUAL_ATTENDANCE
+  REGULARIZATION_SUBMIT
+  REGULARIZATION_APPROVE
+  REGULARIZATION_REJECT
+  OVERTIME_SUBMIT
+  OVERTIME_APPROVE
+  OVERTIME_REJECT
+  SHIFT_ASSIGN
+  LEAVE_APPLY
+  LEAVE_APPROVE
+  LEAVE_REJECT
+  LEAVE_WITHDRAW
+  LEAVE_CANCEL_REQUEST
+  LEAVE_CANCEL_APPROVE
+  LEAVE_CANCEL_REJECT
+  LEAVE_BALANCE_ADJUST
+  LEAVE_POLICY_ASSIGN
+  EXPORT
+  SYSTEM_BOOTSTRAP
+}
+
+enum ShiftType {
+  GENERAL
+  MORNING
+  EVENING
+  NIGHT
+  ROTATIONAL
+  FLEXIBLE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LATE
+  ON_LEAVE
+  WEEKLY_OFF
+  HOLIDAY
+}
+
+enum BreakStatus {
+  ACTIVE
+  COMPLETED
+}
+
+enum RegularizationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum OvertimeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum NotificationType {
+  ATTENDANCE_CHECK_IN
+  ATTENDANCE_CHECK_OUT
+  REGULARIZATION_SUBMITTED
+  REGULARIZATION_APPROVED
+  REGULARIZATION_REJECTED
+  OVERTIME_SUBMITTED
+  OVERTIME_APPROVED
+  OVERTIME_REJECTED
+  SHIFT_ASSIGNED
+  LEAVE_SUBMITTED
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+  LEAVE_CANCELLATION_REQUESTED
+  LEAVE_CANCELLATION_APPROVED
+  LEAVE_CANCELLATION_REJECTED
+  LEAVE_BALANCE_ADJUSTED
+  LEAVE_UPCOMING
+  GENERAL
+}
+
+enum HalfDaySession {
+  FIRST_HALF
+  SECOND_HALF
+}
+
+enum LeaveApplicationStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  WITHDRAWN
+}
+
+enum LeaveApprovalAction {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  OVERRIDDEN
+  WITHDRAWN
+  CANCEL_REQUESTED
+  CANCEL_APPROVED
+  CANCEL_REJECTED
+  APPROVER_REASSIGNED
+}
+
+enum LeaveTransactionType {
+  OPENING
+  ANNUAL_ALLOCATION
+  MONTHLY_ACCRUAL
+  PENDING_RESERVE
+  PENDING_RELEASE
+  APPROVED_DEDUCTION
+  CANCELLATION_RESTORE
+  CARRY_FORWARD
+  EXPIRED
+  ENCASHMENT
+  MANUAL_ADJUSTMENT
+}
+
+enum LeaveCancellationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LoginStatus {
+  SUCCESS
+  FAILED_INVALID_CREDENTIALS
+  FAILED_INACTIVE_ACCOUNT
+  FAILED_RATE_LIMITED
+}
+
+// =============================================================================
+// ORGANIZATION STRUCTURE
+// =============================================================================
+
+model Company {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String   @db.VarChar(150)
+  legalName      String?  @db.VarChar(200)
+  code           String   @unique @db.VarChar(32)
+  email          String?  @db.VarChar(150)
+  phone          String?  @db.VarChar(32)
+  website        String?  @db.VarChar(255)
+  taxId          String?  @db.VarChar(64)
+  registrationNo String?  @db.VarChar(64)
+  timezone       String   @default("UTC") @db.VarChar(64)
+  currency       String   @default("USD") @db.VarChar(8)
+  addressLine1   String?  @db.VarChar(255)
+  addressLine2   String?  @db.VarChar(255)
+  city           String?  @db.VarChar(100)
+  state          String?  @db.VarChar(100)
+  country        String?  @db.VarChar(100)
+  postalCode     String?  @db.VarChar(24)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  branches         Branch[]
+  departments      Department[]
+  designations           Designation[]
+  employees              Employee[]
+  shifts           Shift[]
+  attendances      Attendance[]
+  holidays               Holiday[]
+  attendancePolicy       AttendancePolicy?
+  leaveTypes             LeaveType[]
+  leavePolicies          LeavePolicy[]
+  leaveBalances          LeaveBalance[]
+  leaveApplications      LeaveApplication[]
+  leaveBalanceTxns       LeaveBalanceTransaction[]
+
+  @@index([isActive])
+}
+
+model Branch {
+  id             String   @id @default(uuid()) @db.Uuid
+  companyId      String   @db.Uuid
+  name           String   @db.VarChar(150)
+  code           String   @db.VarChar(32)
+  email          String?  @db.VarChar(150)
+  phone          String?  @db.VarChar(32)
+  addressLine1   String?  @db.VarChar(255)
+  addressLine2   String?  @db.VarChar(255)
+  city           String?  @db.VarChar(100)
+  state          String?  @db.VarChar(100)
+  country        String?  @db.VarChar(100)
+  postalCode     String?  @db.VarChar(24)
+  timezone       String?  @db.VarChar(64)
+  isHeadquarters Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  departments Department[]
+  employees   Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+}
+
+model Department {
+  id                 String   @id @default(uuid()) @db.Uuid
+  companyId          String   @db.Uuid
+  branchId           String?  @db.Uuid
+  parentDepartmentId String?  @db.Uuid
+  headEmployeeId     String?  @db.Uuid
+  name               String   @db.VarChar(120)
+  code               String   @db.VarChar(32)
+  description        String?  @db.Text
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  company          Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  branch           Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  parentDepartment Department?   @relation("DepartmentHierarchy", fields: [parentDepartmentId], references: [id], onDelete: SetNull)
+  subDepartments   Department[]  @relation("DepartmentHierarchy")
+  headEmployee     Employee?     @relation("DepartmentHead", fields: [headEmployeeId], references: [id], onDelete: SetNull)
+  designations           Designation[]
+  employees              Employee[]
+  leavePolicyAssignments LeavePolicyAssignment[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+  @@index([branchId])
+  @@index([parentDepartmentId])
+  @@index([headEmployeeId])
+}
+
+model Designation {
+  id           String   @id @default(uuid()) @db.Uuid
+  companyId    String   @db.Uuid
+  departmentId String?  @db.Uuid
+  title        String   @db.VarChar(120)
+  code         String   @db.VarChar(32)
+  level        Int      @default(1)
+  description  String?  @db.Text
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  employees  Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+  @@index([departmentId])
+}
+
+// =============================================================================
+// IDENTITY & ROLE-BASED ACCESS CONTROL (RBAC)
+// =============================================================================
+
+model Role {
+  id          String     @id @default(uuid()) @db.Uuid
+  code        SystemRole @unique
+  name        String     @unique @db.VarChar(64)
+  description String?    @db.Text
+  isSystem    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(100)
+  module      String   @db.VarChar(64)
+  action      String   @db.VarChar(64)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles RolePermission[]
+
+  @@unique([module, action])
+  @@index([module])
+}
+
+model RolePermission {
+  id           String   @id @default(uuid()) @db.Uuid
+  roleId       String   @db.Uuid
+  permissionId String   @db.Uuid
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model User {
+  id                 String     @id @default(uuid()) @db.Uuid
+  email              String     @unique @db.VarChar(255)
+  name               String     @db.VarChar(150)
+  passwordHash       String     @db.Text
+  roleId             String     @db.Uuid
+  status             UserStatus @default(ACTIVE)
+  mustChangePassword Boolean    @default(false)
+  lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  role                Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  employee            Employee?
+  auditLogs           AuditLog[]           @relation("AuditActor")
+  loginActivities     LoginActivity[]
+  passwordResetTokens PasswordResetToken[]
+  notifications       Notification[]
+
+  @@index([roleId])
+  @@index([status])
+  @@index([email, status])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// =============================================================================
+// EMPLOYEE DIRECTORY & REPORTING HIERARCHY
+// =============================================================================
+
+model Employee {
+  id                       String           @id @default(uuid()) @db.Uuid
+  companyId                String           @db.Uuid
+  branchId                 String?          @db.Uuid
+  departmentId             String?          @db.Uuid
+  designationId            String?          @db.Uuid
+  userId                   String?          @unique @db.Uuid
+  employeeCode             String           @unique @db.VarChar(32)
+  firstName                String           @db.VarChar(80)
+  middleName               String?          @db.VarChar(80)
+  lastName                 String           @db.VarChar(80)
+  workEmail                String           @unique @db.VarChar(255)
+  personalEmail            String?          @db.VarChar(255)
+  phone                    String?          @db.VarChar(32)
+  workPhone                String?          @db.VarChar(32)
+  dateOfBirth              DateTime?        @db.Date
+  gender                   Gender?
+  addressLine1             String?          @db.VarChar(255)
+  addressLine2             String?          @db.VarChar(255)
+  city                     String?          @db.VarChar(100)
+  state                    String?          @db.VarChar(100)
+  country                  String?          @db.VarChar(100)
+  postalCode               String?          @db.VarChar(24)
+  emergencyContactName     String?          @db.VarChar(120)
+  emergencyContactRelation String?          @db.VarChar(60)
+  emergencyContactPhone    String?          @db.VarChar(32)
+  joiningDate              DateTime         @db.Date
+  confirmationDate         DateTime?        @db.Date
+  exitDate                 DateTime?        @db.Date
+  employmentType           EmploymentType   @default(FULL_TIME)
+  employmentStatus         EmploymentStatus @default(ACTIVE)
+  workMode                 WorkMode         @default(ONSITE)
+  workLocation             String?          @db.VarChar(120)
+  highestQualification     String?          @db.VarChar(150)
+  experienceYears          Decimal?         @db.Decimal(4, 1)
+  skills                   String[]         @default([])
+  notes                    String?          @db.Text
+  avatarUrl                String?          @db.VarChar(512)
+  avatarStorageKey         String?          @db.VarChar(512)
+  isActive                 Boolean          @default(true)
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+
+  company           Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  branch            Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  department        Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  designation       Designation?       @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  user              User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  headedDepartments  Department[]               @relation("DepartmentHead")
+  managers           ReportingManager[]         @relation("SubordinateEmployee")
+  subordinates       ReportingManager[]         @relation("ManagerEmployee")
+  shiftAssignments   ShiftAssignment[]
+  attendances        Attendance[]
+  attendanceBreaks   AttendanceBreak[]
+  regularizations    AttendanceRegularization[]
+  overtimeRequests         OvertimeRequest[]
+  leavePolicyAssignments   LeavePolicyAssignment[]
+  leaveBalances            LeaveBalance[]
+  leaveBalanceTxns         LeaveBalanceTransaction[]
+  leaveApplications        LeaveApplication[]        @relation("LeaveApplicant")
+  assignedLeaveApprovals   LeaveApplication[]        @relation("LeaveApprover")
+  leaveCancellations       LeaveCancellationRequest[]
+
+  @@index([companyId, employmentStatus])
+  @@index([companyId, isActive])
+  @@index([branchId])
+  @@index([departmentId])
+  @@index([designationId])
+  @@index([lastName, firstName])
+}
+
+model ReportingManager {
+  id            String        @id @default(uuid()) @db.Uuid
+  employeeId    String        @db.Uuid
+  managerId     String        @db.Uuid
+  reportingType ReportingType @default(PRIMARY)
+  effectiveFrom DateTime      @default(now()) @db.Date
+  effectiveTo   DateTime?     @db.Date
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  employee Employee @relation("SubordinateEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  manager  Employee @relation("ManagerEmployee", fields: [managerId], references: [id], onDelete: Restrict)
+
+  @@unique([employeeId, managerId, reportingType])
+  @@index([employeeId, isActive])
+  @@index([managerId, isActive])
+}
+
+// =============================================================================
+// SECURITY, LOGIN ACTIVITY & AUDIT LOGS
+// =============================================================================
+
+model LoginActivity {
+  id            String      @id @default(uuid()) @db.Uuid
+  userId        String?     @db.Uuid
+  email         String      @db.VarChar(255)
+  status        LoginStatus
+  ipAddress     String?     @db.VarChar(64)
+  userAgent     String?     @db.Text
+  failureReason String?     @db.VarChar(255)
+  createdAt     DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id          String      @id @default(uuid()) @db.Uuid
+  actorUserId String?     @db.Uuid
+  actorEmail  String?     @db.VarChar(255)
+  actorRole   SystemRole?
+  action      AuditAction
+  entityType  String      @db.VarChar(80)
+  entityId    String?     @db.VarChar(80)
+  summary     String      @db.VarChar(500)
+  metadata    Json?
+  ipAddress   String?     @db.VarChar(64)
+  userAgent   String?     @db.Text
+  createdAt   DateTime    @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([action, createdAt])
+  @@index([createdAt])
+}
+
+// =============================================================================
+// PHASE 3: ATTENDANCE, SHIFT MANAGEMENT, REGULARIZATION, OVERTIME & NOTIFS
+// =============================================================================
+
+model AttendancePolicy {
+  id                        String   @id @default(uuid()) @db.Uuid
+  companyId                 String   @unique @db.Uuid
+  timezone                  String   @default("UTC") @db.VarChar(64)
+  defaultGracePeriodMinutes Int      @default(15)
+  halfDayThresholdMinutes   Int      @default(240)
+  fullDayThresholdMinutes   Int      @default(480)
+  overtimeMinMinutes        Int      @default(30)
+  maxDailyBreakMinutes      Int      @default(60)
+  weeklyOffDays             Int[]    @default([0, 6])
+  isActive                  Boolean  @default(true)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+}
+
+model Holiday {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  name        String   @db.VarChar(150)
+  date        DateTime @db.Date
+  isOptional  Boolean  @default(false)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, date, name])
+  @@index([companyId, date])
+}
+
+model Shift {
+  id                           String    @id @default(uuid()) @db.Uuid
+  companyId                    String    @db.Uuid
+  name                         String    @db.VarChar(120)
+  code                         String    @db.VarChar(32)
+  shiftType                    ShiftType @default(GENERAL)
+  startTime                    String    @db.VarChar(5)
+  endTime                      String    @db.VarChar(5)
+  crossesMidnight              Boolean   @default(false)
+  breakDurationMinutes         Int       @default(60)
+  expectedWorkingMinutes       Int       @default(480)
+  gracePeriodMinutes           Int       @default(15)
+  lateArrivalThresholdMinutes  Int       @default(15)
+  earlyDepartureThresholdMinutes Int     @default(15)
+  overtimeEligible             Boolean   @default(true)
+  weeklyOffDays                Int[]     @default([0, 6])
+  description                  String?   @db.Text
+  isActive                     Boolean   @default(true)
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
+
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  assignments ShiftAssignment[]
+  attendances Attendance[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+}
+
+model ShiftAssignment {
+  id               String    @id @default(uuid()) @db.Uuid
+  employeeId       String    @db.Uuid
+  shiftId          String    @db.Uuid
+  assignedByUserId String?   @db.Uuid
+  effectiveFrom    DateTime  @db.Date
+  effectiveTo      DateTime? @db.Date
+  isActive         Boolean   @default(true)
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shift    Shift    @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, isActive, effectiveFrom])
+  @@index([shiftId, isActive])
+}
+
+model Attendance {
+  id                        String           @id @default(uuid()) @db.Uuid
+  companyId                 String           @db.Uuid
+  employeeId                String           @db.Uuid
+  shiftId                   String?          @db.Uuid
+  leaveApplicationId        String?          @db.Uuid
+  attendanceDate            DateTime         @db.Date
+  checkInTime               DateTime?
+  checkOutTime              DateTime?
+  totalWorkingMinutes       Int              @default(0)
+  totalBreakMinutes         Int              @default(0)
+  calculatedOvertimeMinutes Int              @default(0)
+  approvedOvertimeMinutes   Int              @default(0)
+  lateByMinutes             Int              @default(0)
+  earlyDepartureMinutes     Int              @default(0)
+  isLate                    Boolean          @default(false)
+  isEarlyDeparture          Boolean          @default(false)
+  status                    AttendanceStatus @default(PRESENT)
+  isManualEntry             Boolean          @default(false)
+  manualReason              String?          @db.Text
+  notes                     String?          @db.Text
+  lastModifiedByUserId      String?          @db.Uuid
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+
+  company          Company                    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee         Employee                   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shift            Shift?                     @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  leaveApplication LeaveApplication?          @relation(fields: [leaveApplicationId], references: [id], onDelete: SetNull)
+  breaks           AttendanceBreak[]
+  regularizations  AttendanceRegularization[]
+  overtimeRequests OvertimeRequest[]
+
+  @@unique([employeeId, attendanceDate])
+  @@index([companyId, attendanceDate])
+  @@index([employeeId, attendanceDate])
+  @@index([status, attendanceDate])
+}
+
+model AttendanceBreak {
+  id              String      @id @default(uuid()) @db.Uuid
+  attendanceId    String      @db.Uuid
+  employeeId      String      @db.Uuid
+  breakStartTime  DateTime
+  breakEndTime    DateTime?
+  durationMinutes Int         @default(0)
+  status          BreakStatus @default(ACTIVE)
+  notes           String?     @db.VarChar(255)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  employee   Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([attendanceId, status])
+  @@index([employeeId, breakStartTime])
+}
+
+model AttendanceRegularization {
+  id                   String               @id @default(uuid()) @db.Uuid
+  employeeId           String               @db.Uuid
+  attendanceId         String?              @db.Uuid
+  attendanceDate       DateTime             @db.Date
+  requestedCheckIn     DateTime?
+  requestedCheckOut    DateTime?
+  reason               String               @db.Text
+  attachmentStorageKey String?              @db.VarChar(512)
+  attachmentName       String?              @db.VarChar(255)
+  status               RegularizationStatus @default(PENDING)
+  reviewedByUserId     String?              @db.Uuid
+  reviewedAt           DateTime?
+  reviewComment        String?              @db.Text
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  employee   Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  attendance Attendance? @relation(fields: [attendanceId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId, status])
+  @@index([attendanceDate, status])
+}
+
+model OvertimeRequest {
+  id                String         @id @default(uuid()) @db.Uuid
+  employeeId        String         @db.Uuid
+  attendanceId      String         @db.Uuid
+  attendanceDate    DateTime       @db.Date
+  calculatedMinutes Int
+  requestedMinutes  Int
+  approvedMinutes   Int            @default(0)
+  reason            String         @db.Text
+  status            OvertimeStatus @default(PENDING)
+  reviewedByUserId  String?        @db.Uuid
+  reviewedAt        DateTime?
+  reviewComment     String?        @db.Text
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  employee   Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, status])
+  @@index([attendanceDate, status])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType @default(GENERAL)
+  title     String           @db.VarChar(180)
+  message   String           @db.Text
+  linkUrl   String?          @db.VarChar(255)
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+// =============================================================================
+// PHASE 4: COMPLETE LEAVE MANAGEMENT SYSTEM
+// =============================================================================
+
+model LeaveType {
+  id                        String           @id @default(uuid()) @db.Uuid
+  companyId                 String           @db.Uuid
+  name                      String           @db.VarChar(120)
+  code                      String           @db.VarChar(32)
+  description               String?          @db.Text
+  isPaid                    Boolean          @default(true)
+  maxAnnualAllocation       Decimal          @default(12) @db.Decimal(6, 2)
+  monthlyAccrualDays        Decimal          @default(0) @db.Decimal(5, 2)
+  carryForwardAllowed       Boolean          @default(false)
+  maxCarryForwardDays       Decimal          @default(0) @db.Decimal(6, 2)
+  encashmentAllowed         Boolean          @default(false)
+  minNoticeDays             Int              @default(0)
+  maxConsecutiveDays        Int?
+  halfDayAllowed            Boolean          @default(true)
+  negativeBalanceAllowed    Boolean          @default(false)
+  requiresDocument          Boolean          @default(false)
+  applicableEmploymentTypes EmploymentType[] @default([])
+  applicableDepartmentIds   String[]         @default([])
+  applicableGenders         Gender[]         @default([])
+  isActive                  Boolean          @default(true)
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+
+  company      Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  policyRules  LeavePolicyRule[]
+  balances     LeaveBalance[]
+  applications LeaveApplication[]
+  transactions LeaveBalanceTransaction[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+}
+
+model LeavePolicy {
+  id                          String    @id @default(uuid()) @db.Uuid
+  companyId                   String    @db.Uuid
+  name                        String    @db.VarChar(120)
+  code                        String    @db.VarChar(32)
+  description                 String?   @db.Text
+  effectiveFrom               DateTime  @db.Date
+  effectiveTo                 DateTime? @db.Date
+  excludeWeeklyOffs           Boolean   @default(true)
+  excludeHolidays             Boolean   @default(true)
+  allowPastDateLeave          Boolean   @default(false)
+  maxPastDateDays             Int       @default(7)
+  probationRestricted         Boolean   @default(false)
+  probationMonths             Int       @default(3)
+  joiningDateEligibilityDays  Int       @default(0)
+  requiresApproval            Boolean   @default(true)
+  reservePendingBalance       Boolean   @default(true)
+  allowApprovedCancellation   Boolean   @default(true)
+  requireCancellationApproval Boolean   @default(true)
+  allowManagerSelfApproval    Boolean   @default(false)
+  requireEmergencyContact     Boolean   @default(false)
+  isDefault                   Boolean   @default(false)
+  isActive                    Boolean   @default(true)
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  company      Company                 @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  rules        LeavePolicyRule[]
+  assignments  LeavePolicyAssignment[]
+  applications LeaveApplication[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive, effectiveFrom])
+}
+
+model LeavePolicyRule {
+  id                  String   @id @default(uuid()) @db.Uuid
+  policyId            String   @db.Uuid
+  leaveTypeId         String   @db.Uuid
+  annualAllocation    Decimal  @db.Decimal(6, 2)
+  monthlyAccrual      Decimal  @default(0) @db.Decimal(5, 2)
+  carryForwardAllowed Boolean  @default(false)
+  maxCarryForward     Decimal  @default(0) @db.Decimal(6, 2)
+  maxAccumulation     Decimal  @default(30) @db.Decimal(6, 2)
+  probationAllowed    Boolean  @default(true)
+  requiresApproval    Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  policy    LeavePolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  leaveType LeaveType   @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([policyId, leaveTypeId])
+  @@index([leaveTypeId])
+}
+
+model LeavePolicyAssignment {
+  id               String    @id @default(uuid()) @db.Uuid
+  policyId         String    @db.Uuid
+  employeeId       String?   @db.Uuid
+  departmentId     String?   @db.Uuid
+  assignedByUserId String?   @db.Uuid
+  effectiveFrom    DateTime  @db.Date
+  effectiveTo      DateTime? @db.Date
+  isActive         Boolean   @default(true)
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  policy     LeavePolicy @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  employee   Employee?   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, isActive, effectiveFrom])
+  @@index([departmentId, isActive, effectiveFrom])
+  @@index([policyId, isActive])
+}
+
+model LeaveBalance {
+  id                   String   @id @default(uuid()) @db.Uuid
+  companyId            String   @db.Uuid
+  employeeId           String   @db.Uuid
+  leaveTypeId          String   @db.Uuid
+  year                 Int
+  openingBalance       Decimal  @default(0) @db.Decimal(6, 2)
+  annualAllocation     Decimal  @default(0) @db.Decimal(6, 2)
+  accruedBalance       Decimal  @default(0) @db.Decimal(6, 2)
+  usedDays             Decimal  @default(0) @db.Decimal(6, 2)
+  pendingDays          Decimal  @default(0) @db.Decimal(6, 2)
+  carryForwardDays     Decimal  @default(0) @db.Decimal(6, 2)
+  expiredDays          Decimal  @default(0) @db.Decimal(6, 2)
+  manualAdjustmentDays Decimal  @default(0) @db.Decimal(6, 2)
+  encashedDays         Decimal  @default(0) @db.Decimal(6, 2)
+  availableDays        Decimal  @default(0) @db.Decimal(6, 2)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  company      Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee     Employee                  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType    LeaveType                 @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  transactions LeaveBalanceTransaction[]
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@index([companyId, year])
+  @@index([employeeId, year])
+}
+
+model LeaveBalanceTransaction {
+  id                 String               @id @default(uuid()) @db.Uuid
+  companyId          String               @db.Uuid
+  leaveBalanceId     String               @db.Uuid
+  employeeId         String               @db.Uuid
+  leaveTypeId        String               @db.Uuid
+  leaveApplicationId String?              @db.Uuid
+  year               Int
+  transactionType    LeaveTransactionType
+  days               Decimal              @db.Decimal(6, 2)
+  balanceBefore      Decimal              @db.Decimal(6, 2)
+  balanceAfter       Decimal              @db.Decimal(6, 2)
+  referenceKey       String?              @unique @db.VarChar(120)
+  reason             String               @db.VarChar(500)
+  createdByUserId    String?              @db.Uuid
+  createdAt          DateTime             @default(now())
+
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  leaveBalance     LeaveBalance      @relation(fields: [leaveBalanceId], references: [id], onDelete: Cascade)
+  employee         Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType        LeaveType         @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  leaveApplication LeaveApplication? @relation(fields: [leaveApplicationId], references: [id], onDelete: SetNull)
+
+  @@index([leaveBalanceId, createdAt])
+  @@index([employeeId, year, createdAt])
+  @@index([leaveApplicationId])
+}
+
+model LeaveApplication {
+  id                         String                 @id @default(uuid()) @db.Uuid
+  companyId                  String                 @db.Uuid
+  employeeId                 String                 @db.Uuid
+  leaveTypeId                String                 @db.Uuid
+  policyId                   String?                @db.Uuid
+  year                       Int
+  startDate                  DateTime               @db.Date
+  endDate                    DateTime               @db.Date
+  isHalfDay                  Boolean                @default(false)
+  halfDaySession             HalfDaySession?
+  totalDays                  Decimal                @db.Decimal(5, 2)
+  excludedWeeklyOffDays      Int                    @default(0)
+  excludedHolidayDays        Int                    @default(0)
+  leaveDates                 String[]               @default([])
+  reason                     String                 @db.Text
+  emergencyContact           String?                @db.VarChar(150)
+  attachmentStorageKey       String?                @db.VarChar(512)
+  attachmentName             String?                @db.VarChar(255)
+  status                     LeaveApplicationStatus @default(PENDING)
+  assignedApproverEmployeeId String?                @db.Uuid
+  reviewedByUserId           String?                @db.Uuid
+  reviewedAt                 DateTime?
+  reviewComment              String?                @db.Text
+  appliedAt                  DateTime               @default(now())
+  withdrawnAt                DateTime?
+  cancelledAt                DateTime?
+  createdAt                  DateTime               @default(now())
+  updatedAt                  DateTime               @updatedAt
+
+  company              Company                    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee             Employee                   @relation("LeaveApplicant", fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedApprover     Employee?                  @relation("LeaveApprover", fields: [assignedApproverEmployeeId], references: [id], onDelete: SetNull)
+  leaveType            LeaveType                  @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  policy               LeavePolicy?               @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  approvals            LeaveApproval[]
+  cancellations        LeaveCancellationRequest[]
+  balanceTransactions  LeaveBalanceTransaction[]
+  attendanceEntries    Attendance[]
+
+  @@index([companyId, status, startDate])
+  @@index([employeeId, status, startDate])
+  @@index([assignedApproverEmployeeId, status])
+  @@index([startDate, endDate])
+}
+
+model LeaveApproval {
+  id                 String              @id @default(uuid()) @db.Uuid
+  leaveApplicationId String              @db.Uuid
+  actorUserId        String              @db.Uuid
+  actorRole          SystemRole
+  action             LeaveApprovalAction
+  comment            String?             @db.Text
+  isOverride         Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+
+  leaveApplication LeaveApplication @relation(fields: [leaveApplicationId], references: [id], onDelete: Cascade)
+
+  @@index([leaveApplicationId, createdAt])
+}
+
+model LeaveCancellationRequest {
+  id               String                  @id @default(uuid()) @db.Uuid
+  leaveApplicationId String                @db.Uuid
+  employeeId       String                  @db.Uuid
+  reason           String                  @db.Text
+  status           LeaveCancellationStatus @default(PENDING)
+  requiresApproval Boolean                 @default(true)
+  reviewedByUserId String?                 @db.Uuid
+  reviewedAt       DateTime?
+  reviewComment    String?                 @db.Text
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  leaveApplication LeaveApplication @relation(fields: [leaveApplicationId], references: [id], onDelete: Cascade)
+  employee         Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([leaveApplicationId, status])
+  @@index([employeeId, status])
+}
