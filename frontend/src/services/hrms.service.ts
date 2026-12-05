@@ -2357,3 +2357,177 @@ export async function reimburseExpenseClaim(
     body,
   });
 }
+
+// =============================================================================
+// PHASE 14: DOCUMENTS & CERTIFICATES
+// =============================================================================
+
+import type {
+  CompanyDocumentItem,
+  DocumentCategoryItem,
+  DocumentsDashboardData,
+  EmployeeDocumentItem,
+  IssuedCertificateItem,
+} from "@/types/hrms";
+
+export async function fetchDocumentsDashboard() {
+  return apiRequest<DocumentsDashboardData>("/api/documents/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchDocumentCategories() {
+  return apiRequest<DocumentCategoryItem[]>("/api/documents/categories", {
+    method: "GET",
+  });
+}
+
+export async function createDocumentCategory(body: Record<string, unknown>) {
+  return apiRequest<DocumentCategoryItem>("/api/documents/categories", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchEmployeeDocuments() {
+  return apiRequest<EmployeeDocumentItem[]>("/api/documents/employee", {
+    method: "GET",
+  });
+}
+
+export async function verifyEmployeeDocument(
+  id: string,
+  status: "VERIFIED" | "REJECTED",
+  rejectionReason?: string
+) {
+  return apiRequest<EmployeeDocumentItem>(
+    `/api/documents/employee/${id}/verify`,
+    { method: "POST", body: { status, rejectionReason } }
+  );
+}
+
+export async function fetchCompanyDocuments() {
+  return apiRequest<CompanyDocumentItem[]>("/api/documents/company", {
+    method: "GET",
+  });
+}
+
+export async function acknowledgeCompanyDocument(id: string) {
+  return apiRequest<unknown>(`/api/documents/company/${id}/ack`, {
+    method: "POST",
+  });
+}
+
+export async function fetchIssuedCertificates() {
+  return apiRequest<IssuedCertificateItem[]>("/api/certificates", {
+    method: "GET",
+  });
+}
+
+// =============================================================================
+// PHASE 15: ANNOUNCEMENTS & NOTIFICATIONS
+// =============================================================================
+
+import type {
+  AnnouncementDashboardData,
+  AnnouncementItem,
+} from "@/types/hrms";
+
+export async function fetchAnnouncementDashboard() {
+  return apiRequest<AnnouncementDashboardData>(
+    "/api/announcements/dashboard",
+    { method: "GET" }
+  );
+}
+
+export async function fetchAnnouncements() {
+  return apiRequest<AnnouncementItem[]>("/api/announcements", {
+    method: "GET",
+  });
+}
+
+export async function createAnnouncement(body: Record<string, unknown>) {
+  return apiRequest<AnnouncementItem>("/api/announcements", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function markAnnouncementRead(id: string) {
+  return apiRequest<unknown>(`/api/announcements/${id}/read`, {
+    method: "POST",
+  });
+}
+
+export async function acknowledgeAnnouncement(id: string) {
+  return apiRequest<unknown>(`/api/announcements/${id}/ack`, {
+    method: "POST",
+  });
+}
+
+// =============================================================================
+// PHASE 16: HOLIDAY & COMPANY CALENDAR
+// =============================================================================
+
+import type { CalendarDashboardData, CompanyEventItem } from "@/types/hrms";
+
+export async function fetchCalendarDashboard() {
+  return apiRequest<CalendarDashboardData>("/api/calendar/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function selectOptionalHoliday(holidayId: string) {
+  return apiRequest<unknown>("/api/calendar/optional-holidays/select", {
+    method: "POST",
+    body: { holidayId },
+  });
+}
+
+export async function createCompanyEvent(body: Record<string, unknown>) {
+  return apiRequest<CompanyEventItem>("/api/calendar/events", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function registerForEvent(eventId: string) {
+  return apiRequest<unknown>(`/api/calendar/events/${eventId}/register`, {
+    method: "POST",
+  });
+}
+
+// =============================================================================
+// PHASE 17: REPORTS & AUDIT LOGS
+// =============================================================================
+
+import type { ReportsOverviewData, SavedReportItem } from "@/types/hrms";
+
+export async function fetchReportsOverview() {
+  return apiRequest<ReportsOverviewData>("/api/reports/overview", {
+    method: "GET",
+  });
+}
+
+export async function fetchSavedReports() {
+  return apiRequest<SavedReportItem[]>("/api/reports/saved", {
+    method: "GET",
+  });
+}
+
+export async function createSavedReport(body: {
+  name: string;
+  category: string;
+}) {
+  return apiRequest<SavedReportItem>("/api/reports/saved", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function downloadReportCsv(category = "all") {
+  return apiDownload(
+    `/api/reports/export?category=${encodeURIComponent(category)}`,
+    `hrms-${category}-report.csv`
+  );
+}

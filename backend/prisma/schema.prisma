@@ -186,6 +186,16 @@ enum AuditAction {
   EXPENSE_CLAIM_REVIEW
   EXPENSE_REIMBURSE
   EXPENSE_ADVANCE_MANAGE
+  DOCUMENT_UPLOAD
+  DOCUMENT_VERIFY
+  COMPANY_DOCUMENT_PUBLISH
+  CERTIFICATE_ISSUE
+  ANNOUNCEMENT_CREATE
+  ANNOUNCEMENT_PUBLISH
+  ANNOUNCEMENT_ARCHIVE
+  EVENT_CREATE
+  EVENT_REGISTER
+  OPTIONAL_HOLIDAY_SELECT
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -297,6 +307,14 @@ enum NotificationType {
   EXPENSE_REJECTED
   EXPENSE_REIMBURSED
   EXPENSE_ADVANCE_DECISION
+  DOCUMENT_VERIFIED
+  DOCUMENT_REJECTED
+  COMPANY_POLICY_PUBLISHED
+  CERTIFICATE_GENERATED
+  ANNOUNCEMENT_PUBLISHED
+  HOLIDAY_PUBLISHED
+  EVENT_PUBLISHED
+  EVENT_REGISTERED
   GENERAL
 }
 
@@ -503,8 +521,16 @@ model Company {
   softwareLicenses  SoftwareLicense[]
   expenseCategories ExpenseCategory[]
   expensePolicies   ExpensePolicy[]
-  expenseClaims     ExpenseClaim[]
-  expenseAdvances   ExpenseAdvance[]
+  expenseClaims      ExpenseClaim[]
+  expenseAdvances    ExpenseAdvance[]
+  documentCategories DocumentCategory[]
+  employeeDocuments  EmployeeDocument[]
+  companyDocuments   CompanyDocument[]
+  issuedCertificates IssuedCertificate[]
+  announcementCats   AnnouncementCategory[]
+  announcements      Announcement[]
+  companyEvents      CompanyEvent[]
+  savedReports       SavedReport[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -939,6 +965,13 @@ model Employee {
   licenseAssignments      SoftwareLicenseAssignment[]
   expenseClaims           ExpenseClaim[]
   expenseAdvances         ExpenseAdvance[]
+  documents               EmployeeDocument[]
+  documentAcks            DocumentAcknowledgement[]
+  certificates            IssuedCertificate[]
+  announcementReads       AnnouncementRead[]
+  announcementAcks        AnnouncementAcknowledgement[]
+  optionalHolidaySels     OptionalHolidaySelection[]
+  eventRegistrations      EventRegistration[]
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -3172,6 +3205,285 @@ model AssetRequest {
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([companyId, status])
+}
+
+// =============================================================================
+// PHASE 15: ANNOUNCEMENTS & NOTIFICATIONS MANAGEMENT
+// =============================================================================
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  EXPIRED
+  ARCHIVED
+}
+
+enum AnnouncementPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model AnnouncementCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  announcements Announcement[]
+
+  @@unique([companyId, name])
+}
+
+model Announcement {
+  id               String               @id @default(uuid()) @db.Uuid
+  companyId        String               @db.Uuid
+  categoryId       String?              @db.Uuid
+  title            String               @db.VarChar(200)
+  content          String               @db.Text
+  priority         AnnouncementPriority @default(NORMAL)
+  status           AnnouncementStatus   @default(DRAFT)
+  targetRole       String?              @db.VarChar(30)
+  targetDeptId     String?              @db.Uuid
+  requiresAck      Boolean              @default(false)
+  publishAt        DateTime?
+  expiresAt        DateTime?
+  publishedAt      DateTime?
+  createdByUserId  String?              @db.Uuid
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  company          Company                       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category         AnnouncementCategory?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  reads            AnnouncementRead[]
+  acknowledgements AnnouncementAcknowledgement[]
+
+  @@index([companyId, status])
+}
+
+model AnnouncementRead {
+  id             String   @id @default(uuid()) @db.Uuid
+  announcementId String   @db.Uuid
+  employeeId     String   @db.Uuid
+  readAt         DateTime @default(now())
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, employeeId])
+}
+
+model AnnouncementAcknowledgement {
+  id             String   @id @default(uuid()) @db.Uuid
+  announcementId String   @db.Uuid
+  employeeId     String   @db.Uuid
+  acknowledgedAt DateTime @default(now())
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, employeeId])
+}
+
+model NotificationPreference {
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @unique @db.Uuid
+  announcementsEnabled Boolean @default(true)
+  leaveEnabled        Boolean  @default(true)
+  attendanceEnabled   Boolean  @default(true)
+  payrollEnabled      Boolean  @default(true)
+  expenseEnabled      Boolean  @default(true)
+  documentEnabled     Boolean  @default(true)
+  projectTaskEnabled  Boolean  @default(true)
+  performanceEnabled  Boolean  @default(true)
+  updatedAt           DateTime @updatedAt
+}
+
+// =============================================================================
+// PHASE 16: HOLIDAY & COMPANY CALENDAR MANAGEMENT
+// =============================================================================
+
+enum EventStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+model OptionalHolidaySelection {
+  id         String   @id @default(uuid()) @db.Uuid
+  holidayId  String   @db.Uuid
+  employeeId String   @db.Uuid
+  year       Int
+  selectedAt DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([holidayId, employeeId])
+  @@index([employeeId, year])
+}
+
+model CompanyEvent {
+  id                   String      @id @default(uuid()) @db.Uuid
+  companyId            String      @db.Uuid
+  title                String      @db.VarChar(200)
+  category             String      @db.VarChar(80)
+  description          String?     @db.Text
+  startAt              DateTime
+  endAt                DateTime
+  location             String?     @db.VarChar(200)
+  meetingLink          String?     @db.VarChar(500)
+  requiresRegistration Boolean     @default(false)
+  maxParticipants      Int?
+  status               EventStatus @default(PUBLISHED)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  company       Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  registrations EventRegistration[]
+
+  @@index([companyId, status])
+}
+
+model EventRegistration {
+  id           String   @id @default(uuid()) @db.Uuid
+  eventId      String   @db.Uuid
+  employeeId   String   @db.Uuid
+  status       String   @default("REGISTERED") @db.VarChar(30)
+  registeredAt DateTime @default(now())
+
+  event    CompanyEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  employee Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, employeeId])
+}
+
+// =============================================================================
+// PHASE 17: REPORTS & AUDIT LOGS MANAGEMENT
+// =============================================================================
+
+model SavedReport {
+  id              String   @id @default(uuid()) @db.Uuid
+  companyId       String   @db.Uuid
+  name            String   @db.VarChar(180)
+  category        String   @db.VarChar(80)
+  filtersJson     Json?
+  createdByUserId String?  @db.Uuid
+  createdAt       DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, category])
+}
+
+// =============================================================================
+// PHASE 14: DOCUMENTS & CERTIFICATES MANAGEMENT
+// =============================================================================
+
+enum DocumentVerificationStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+  EXPIRED
+  ARCHIVED
+}
+
+model DocumentCategory {
+  id            String   @id @default(uuid()) @db.Uuid
+  companyId     String   @db.Uuid
+  name          String   @db.VarChar(120)
+  description   String?  @db.Text
+  hasExpiry     Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  company   Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  documents EmployeeDocument[]
+
+  @@unique([companyId, name])
+}
+
+model EmployeeDocument {
+  id              String                     @id @default(uuid()) @db.Uuid
+  companyId       String                     @db.Uuid
+  employeeId      String                     @db.Uuid
+  categoryId      String                     @db.Uuid
+  title           String                     @db.VarChar(200)
+  referenceNumber String?                    @db.VarChar(100)
+  fileName        String                     @db.VarChar(255)
+  fileUrl         String                     @db.Text
+  version         Int                        @default(1)
+  issueDate       DateTime?                  @db.Date
+  expiryDate      DateTime?                  @db.Date
+  status          DocumentVerificationStatus @default(PENDING_VERIFICATION)
+  rejectionReason String?                    @db.Text
+  verifiedById    String?                    @db.Uuid
+  verifiedAt      DateTime?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  company  Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  category DocumentCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, status])
+  @@index([employeeId, status])
+}
+
+model CompanyDocument {
+  id           String   @id @default(uuid()) @db.Uuid
+  companyId    String   @db.Uuid
+  title        String   @db.VarChar(200)
+  category     String   @db.VarChar(100)
+  description  String?  @db.Text
+  fileName     String   @db.VarChar(255)
+  fileUrl      String   @db.Text
+  version      Int      @default(1)
+  requiresAck  Boolean  @default(false)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company          Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  acknowledgements DocumentAcknowledgement[]
+
+  @@index([companyId, isPublished])
+}
+
+model DocumentAcknowledgement {
+  id             String   @id @default(uuid()) @db.Uuid
+  documentId     String   @db.Uuid
+  employeeId     String   @db.Uuid
+  version        Int
+  acknowledgedAt DateTime @default(now())
+
+  document CompanyDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  employee Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, employeeId, version])
+}
+
+model IssuedCertificate {
+  id              String   @id @default(uuid()) @db.Uuid
+  companyId       String   @db.Uuid
+  employeeId      String   @db.Uuid
+  certificateType String   @db.VarChar(100)
+  referenceNumber String   @unique @db.VarChar(60)
+  issueDate       DateTime @db.Date
+  remarks         String?  @db.Text
+  issuedById      String?  @db.Uuid
+  createdAt       DateTime @default(now())
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
 }
 
 model AssetMaintenance {

@@ -93,6 +93,17 @@ export const PERMISSIONS = {
   EXPENSE_MANAGE: "expense:manage",
   EXPENSE_REIMBURSE: "expense:reimburse",
   REPORTS_EXPENSE: "reports:expense",
+  DOCUMENT_SELF: "document:self",
+  DOCUMENT_READ: "document:read",
+  DOCUMENT_MANAGE: "document:manage",
+  DOCUMENT_VERIFY: "document:verify",
+  CERTIFICATE_MANAGE: "certificate:manage",
+  ANNOUNCEMENT_READ: "announcement:read",
+  ANNOUNCEMENT_MANAGE: "announcement:manage",
+  ANNOUNCEMENT_REPORTS: "announcement:reports",
+  CALENDAR_READ: "calendar:read",
+  CALENDAR_MANAGE: "calendar:manage",
+  EVENT_MANAGE: "event:manage",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -649,6 +660,72 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "expense",
     description: "View and export expense management reports",
   },
+  {
+    code: PERMISSIONS.DOCUMENT_SELF,
+    module: "document",
+    action: "self",
+    description: "Upload own documents, acknowledge policies, and view own certificates",
+  },
+  {
+    code: PERMISSIONS.DOCUMENT_READ,
+    module: "document",
+    action: "read",
+    description: "View employee and company documents within authorized scope",
+  },
+  {
+    code: PERMISSIONS.DOCUMENT_MANAGE,
+    module: "document",
+    action: "manage",
+    description: "Manage document categories and publish company documents",
+  },
+  {
+    code: PERMISSIONS.DOCUMENT_VERIFY,
+    module: "document",
+    action: "verify",
+    description: "Verify or reject uploaded employee documents",
+  },
+  {
+    code: PERMISSIONS.CERTIFICATE_MANAGE,
+    module: "certificate",
+    action: "manage",
+    description: "Issue and manage employee certificates",
+  },
+  {
+    code: PERMISSIONS.ANNOUNCEMENT_READ,
+    module: "announcement",
+    action: "read",
+    description: "View targeted announcements and manage own notification preferences",
+  },
+  {
+    code: PERMISSIONS.ANNOUNCEMENT_MANAGE,
+    module: "announcement",
+    action: "manage",
+    description: "Create, schedule, publish, and archive company announcements",
+  },
+  {
+    code: PERMISSIONS.ANNOUNCEMENT_REPORTS,
+    module: "announcement",
+    action: "reports",
+    description: "View announcement read and acknowledgement reports",
+  },
+  {
+    code: PERMISSIONS.CALENDAR_READ,
+    module: "calendar",
+    action: "read",
+    description: "View company calendar, holidays, events, and select optional holidays",
+  },
+  {
+    code: PERMISSIONS.CALENDAR_MANAGE,
+    module: "calendar",
+    action: "manage",
+    description: "Manage company holidays and calendar settings",
+  },
+  {
+    code: PERMISSIONS.EVENT_MANAGE,
+    module: "event",
+    action: "manage",
+    description: "Create and manage company events and registrations",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -705,6 +782,10 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.EXPENSE_READ_TEAM,
     PERMISSIONS.EXPENSE_APPROVE,
     PERMISSIONS.REPORTS_EXPENSE,
+    PERMISSIONS.DOCUMENT_SELF,
+    PERMISSIONS.DOCUMENT_READ,
+    PERMISSIONS.ANNOUNCEMENT_READ,
+    PERMISSIONS.CALENDAR_READ,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -728,6 +809,9 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.ONBOARDING_SELF,
     PERMISSIONS.ASSET_SELF,
     PERMISSIONS.EXPENSE_SELF,
+    PERMISSIONS.DOCUMENT_SELF,
+    PERMISSIONS.ANNOUNCEMENT_READ,
+    PERMISSIONS.CALENDAR_READ,
   ],
 };
 

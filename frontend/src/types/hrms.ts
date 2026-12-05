@@ -2703,3 +2703,146 @@ export interface ExpenseClaimItem {
     employeeCode: string;
   };
 }
+
+// =============================================================================
+// PHASE 14: DOCUMENTS & CERTIFICATES TYPES
+// =============================================================================
+
+export interface DocumentsDashboardData {
+  totalEmployeeDocs: number;
+  pendingVerification: number;
+  verified: number;
+  rejected: number;
+  expiringSoon: number;
+  companyDocs: number;
+  certificates: number;
+}
+
+export interface DocumentCategoryItem {
+  id: string;
+  name: string;
+  hasExpiry: boolean;
+}
+
+export interface EmployeeDocumentItem {
+  id: string;
+  title: string;
+  fileName: string;
+  status: string;
+  expiryDate?: string | null;
+  category?: { id: string; name: string };
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}
+
+export interface CompanyDocumentItem {
+  id: string;
+  title: string;
+  category: string;
+  version: number;
+  requiresAck: boolean;
+  _count?: { acknowledgements: number };
+}
+
+export interface IssuedCertificateItem {
+  id: string;
+  certificateType: string;
+  referenceNumber: string;
+  issueDate: string;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}
+
+// =============================================================================
+// PHASE 15: ANNOUNCEMENTS & NOTIFICATIONS TYPES
+// =============================================================================
+
+export interface AnnouncementDashboardData {
+  total: number;
+  published: number;
+  draft: number;
+  scheduled: number;
+  expired: number;
+  totalReads: number;
+  totalAcks: number;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  content: string;
+  priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+  status: string;
+  requiresAck: boolean;
+  createdAt: string;
+  category?: { id: string; name: string } | null;
+  _count?: { reads: number; acknowledgements: number };
+  reads?: Array<{ id: string }>;
+  acknowledgements?: Array<{ id: string }>;
+}
+
+// =============================================================================
+// PHASE 16: HOLIDAY & COMPANY CALENDAR TYPES
+// =============================================================================
+
+export interface CalendarHolidayItem {
+  id: string;
+  name: string;
+  date: string;
+  isOptional: boolean;
+}
+
+export interface CompanyEventItem {
+  id: string;
+  title: string;
+  category: string;
+  startAt: string;
+  endAt: string;
+  location?: string | null;
+  requiresRegistration: boolean;
+  maxParticipants?: number | null;
+  _count?: { registrations: number };
+}
+
+export interface CalendarDashboardData {
+  totalHolidays: number;
+  optionalHolidays: number;
+  upcomingHolidaysCount: number;
+  nextHoliday: CalendarHolidayItem | null;
+  totalEvents: number;
+  holidays: CalendarHolidayItem[];
+  events: CompanyEventItem[];
+}
+
+// =============================================================================
+// PHASE 17: REPORTS & AUDIT LOGS TYPES
+// =============================================================================
+
+export interface ReportsOverviewData {
+  totalEmployees: number;
+  activeEmployees: number;
+  projects: number;
+  tasks: number;
+  timesheets: number;
+  expenseClaimsCount: number;
+  expenseTotalAmount: number;
+  assets: number;
+  activeJobOpenings: number;
+  onboardings: number;
+  auditLogsCount: number;
+}
+
+export interface SavedReportItem {
+  id: string;
+  name: string;
+  category: string;
+  createdAt: string;
+}
