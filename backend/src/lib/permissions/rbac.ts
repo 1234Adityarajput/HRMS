@@ -83,6 +83,10 @@ export const PERMISSIONS = {
   ONBOARDING_MANAGE: "onboarding:manage",
   ONBOARDING_VERIFY: "onboarding:verify",
   ONBOARDING_ACTIVATE: "onboarding:activate",
+  ASSET_SELF: "asset:self",
+  ASSET_READ: "asset:read",
+  ASSET_MANAGE: "asset:manage",
+  ASSET_APPROVE: "asset:approve",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -579,6 +583,30 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "activate",
     description: "Approve completion and activate onboarded employee accounts",
   },
+  {
+    code: PERMISSIONS.ASSET_SELF,
+    module: "asset",
+    action: "self",
+    description: "View own allocated assets and submit asset requests/returns",
+  },
+  {
+    code: PERMISSIONS.ASSET_READ,
+    module: "asset",
+    action: "read",
+    description: "View company asset inventory, allocations, and licenses",
+  },
+  {
+    code: PERMISSIONS.ASSET_MANAGE,
+    module: "asset",
+    action: "manage",
+    description: "Manage asset categories, inventory, allocations, maintenance, and licenses",
+  },
+  {
+    code: PERMISSIONS.ASSET_APPROVE,
+    module: "asset",
+    action: "approve",
+    description: "Approve or reject employee asset requests",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -628,6 +656,9 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.RECRUITMENT_REQUISITION,
     PERMISSIONS.ONBOARDING_SELF,
     PERMISSIONS.ONBOARDING_READ,
+    PERMISSIONS.ASSET_SELF,
+    PERMISSIONS.ASSET_READ,
+    PERMISSIONS.ASSET_APPROVE,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -649,6 +680,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.TIMESHEET_SELF,
     PERMISSIONS.PERFORMANCE_SELF,
     PERMISSIONS.ONBOARDING_SELF,
+    PERMISSIONS.ASSET_SELF,
   ],
 };
 

@@ -175,6 +175,12 @@ enum AuditAction {
   ONBOARDING_TASK_UPDATE
   ONBOARDING_DOC_VERIFY
   ONBOARDING_ACTIVATE
+  ASSET_CREATE
+  ASSET_ALLOCATE
+  ASSET_RETURN
+  ASSET_MAINTENANCE
+  ASSET_REQUEST_MANAGE
+  LICENSE_ASSIGN
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -277,6 +283,10 @@ enum NotificationType {
   ONBOARDING_DOC_VERIFIED
   ONBOARDING_COMPLETED
   EMPLOYEE_ACTIVATED
+  ASSET_ALLOCATED
+  ASSET_RETURN_REQUESTED
+  ASSET_REQUEST_DECISION
+  WARRANTY_EXPIRING
   GENERAL
 }
 
@@ -477,6 +487,10 @@ model Company {
   onboardingFlows   OnboardingWorkflow[]
   employeeOnboards  EmployeeOnboarding[]
   inductionSessions InductionSession[]
+  assetCategories   AssetCategory[]
+  assets            Asset[]
+  assetRequests     AssetRequest[]
+  softwareLicenses  SoftwareLicense[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -906,6 +920,9 @@ model Employee {
   interviewsConducted     InterviewFeedback[]
   hiredFromCandidate      Candidate?                 @relation("HiredEmployeeCandidate")
   onboarding              EmployeeOnboarding?
+  assetAllocations        AssetAllocation[]
+  assetRequests           AssetRequest[]
+  licenseAssignments      SoftwareLicenseAssignment[]
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -3032,6 +3049,152 @@ model PolicyAcknowledgment {
   createdAt      DateTime  @default(now())
 
   onboarding EmployeeOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+}
+
+// =============================================================================
+// PHASE 12: ASSET MANAGEMENT
+// =============================================================================
+
+enum AssetStatus {
+  AVAILABLE
+  RESERVED
+  ALLOCATED
+  UNDER_MAINTENANCE
+  DAMAGED
+  LOST
+  RETIRED
+  DISPOSED
+}
+
+enum AssetRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  FULFILLED
+  CANCELLED
+}
+
+enum MaintenanceStatus {
+  REPORTED
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model AssetCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assets  Asset[]
+
+  @@unique([companyId, name])
+}
+
+model Asset {
+  id            String      @id @default(uuid()) @db.Uuid
+  companyId     String      @db.Uuid
+  categoryId    String      @db.Uuid
+  assetCode     String      @unique @db.VarChar(40)
+  name          String      @db.VarChar(180)
+  serialNumber  String?     @unique @db.VarChar(120)
+  manufacturer  String?     @db.VarChar(120)
+  model         String?     @db.VarChar(120)
+  purchaseDate  DateTime?   @db.Date
+  purchasePrice Decimal?    @db.Decimal(14, 2)
+  warrantyEnd   DateTime?   @db.Date
+  status        AssetStatus @default(AVAILABLE)
+  condition     String      @default("GOOD") @db.VarChar(40)
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  company      Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  category     AssetCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  allocations  AssetAllocation[]
+  maintenances AssetMaintenance[]
+
+  @@index([companyId, status])
+}
+
+model AssetAllocation {
+  id           String    @id @default(uuid()) @db.Uuid
+  assetId      String    @db.Uuid
+  employeeId   String    @db.Uuid
+  allocatedAt  DateTime  @default(now())
+  returnedAt   DateTime?
+  conditionOut String    @default("GOOD") @db.VarChar(40)
+  conditionIn  String?   @db.VarChar(40)
+  notes        String?   @db.Text
+  isActive     Boolean   @default(true)
+
+  asset    Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, isActive])
+  @@index([employeeId, isActive])
+}
+
+model AssetRequest {
+  id            String             @id @default(uuid()) @db.Uuid
+  companyId     String             @db.Uuid
+  employeeId    String             @db.Uuid
+  assetType     String             @db.VarChar(120)
+  justification String             @db.Text
+  status        AssetRequestStatus @default(PENDING)
+  reviewComment String?            @db.Text
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, status])
+}
+
+model AssetMaintenance {
+  id          String            @id @default(uuid()) @db.Uuid
+  assetId     String            @db.Uuid
+  issue       String            @db.Text
+  cost        Decimal?          @db.Decimal(12, 2)
+  vendor      String?           @db.VarChar(150)
+  status      MaintenanceStatus @default(REPORTED)
+  startedAt   DateTime          @default(now())
+  completedAt DateTime?
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
+
+model SoftwareLicense {
+  id             String    @id @default(uuid()) @db.Uuid
+  companyId      String    @db.Uuid
+  softwareName   String    @db.VarChar(180)
+  vendor         String?   @db.VarChar(150)
+  totalSeats     Int       @default(1)
+  expiryDate     DateTime? @db.Date
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  company     Company                     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignments SoftwareLicenseAssignment[]
+}
+
+model SoftwareLicenseAssignment {
+  id         String   @id @default(uuid()) @db.Uuid
+  licenseId  String   @db.Uuid
+  employeeId String   @db.Uuid
+  assignedAt DateTime @default(now())
+
+  license  SoftwareLicense @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  employee Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([licenseId, employeeId])
 }
 
 model AssetSetupRequest {

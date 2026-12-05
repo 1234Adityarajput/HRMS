@@ -2605,3 +2605,60 @@ export interface EmployeeOnboardingItem {
   documents?: OnboardingDocumentItem[];
   policies?: PolicyAcknowledgmentItem[];
 }
+
+// =============================================================================
+// PHASE 12: ASSET MANAGEMENT TYPES
+// =============================================================================
+
+export interface AssetDashboardData {
+  totalAssets: number;
+  available: number;
+  allocated: number;
+  underMaintenance: number;
+  damaged: number;
+  retired: number;
+  pendingRequests: number;
+  totalLicenses: number;
+}
+
+export interface AssetCategoryItem {
+  id: string;
+  name: string;
+  description?: string | null;
+  _count?: { assets: number };
+}
+
+export interface AssetItem {
+  id: string;
+  assetCode: string;
+  name: string;
+  serialNumber?: string | null;
+  manufacturer?: string | null;
+  model?: string | null;
+  status: string;
+  condition: string;
+  category?: { id: string; name: string };
+  allocations?: Array<{
+    id: string;
+    employee: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      employeeCode: string;
+    };
+  }>;
+}
+
+export interface AssetRequestItem {
+  id: string;
+  assetType: string;
+  justification: string;
+  status: string;
+  createdAt: string;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}

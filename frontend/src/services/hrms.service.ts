@@ -2235,3 +2235,61 @@ export async function activateOnboarding(id: string) {
     method: "POST",
   });
 }
+
+// =============================================================================
+// PHASE 12: ASSET MANAGEMENT
+// =============================================================================
+
+import type {
+  AssetCategoryItem,
+  AssetDashboardData,
+  AssetItem,
+  AssetRequestItem,
+} from "@/types/hrms";
+
+export async function fetchAssetDashboard() {
+  return apiRequest<AssetDashboardData>("/api/assets/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchAssetCategories() {
+  return apiRequest<AssetCategoryItem[]>("/api/assets/categories", {
+    method: "GET",
+  });
+}
+
+export async function createAssetCategory(body: Record<string, unknown>) {
+  return apiRequest<AssetCategoryItem>("/api/assets/categories", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchAssets(search?: string) {
+  return apiRequest<AssetItem[]>(
+    `/api/assets${toQueryString({ search })}`,
+    { method: "GET" }
+  );
+}
+
+export async function createAsset(body: Record<string, unknown>) {
+  return apiRequest<AssetItem>("/api/assets", { method: "POST", body });
+}
+
+export async function allocateAsset(body: Record<string, unknown>) {
+  return apiRequest<unknown>("/api/assets/allocate", { method: "POST", body });
+}
+
+export async function returnAsset(allocationId: string) {
+  return apiRequest<unknown>(`/api/assets/allocations/${allocationId}/return`, {
+    method: "POST",
+    body: { conditionIn: "GOOD" },
+  });
+}
+
+export async function fetchAssetRequests() {
+  return apiRequest<AssetRequestItem[]>("/api/assets/requests", {
+    method: "GET",
+  });
+}
