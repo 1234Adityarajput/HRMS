@@ -415,9 +415,9 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
         {
           id: "performance",
           label: "Performance",
-          href: "/coming-soon?module=performance",
+          href: "/performance",
           icon: "TrendingUp",
-          status: "planned",
+          status: "active",
           group: "Finance & Operations",
         },
         {
@@ -752,9 +752,9 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
         {
           id: "performance",
           label: "Performance Reviews",
-          href: "/coming-soon?module=performance",
+          href: "/performance",
           icon: "TrendingUp",
-          status: "planned",
+          status: "active",
           group: "Work & Performance",
         },
       ],

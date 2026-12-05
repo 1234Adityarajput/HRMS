@@ -66,6 +66,12 @@ export const PERMISSIONS = {
   TIMESHEET_MANAGE: "timesheet:manage",
   TIMESHEET_POLICY_MANAGE: "timesheet:policy_manage",
   REPORTS_TIMESHEET: "reports:timesheet",
+  PERFORMANCE_SELF: "performance:self",
+  PERFORMANCE_READ_TEAM: "performance:read_team",
+  PERFORMANCE_REVIEW: "performance:review",
+  PERFORMANCE_MANAGE: "performance:manage",
+  PERFORMANCE_PIP_MANAGE: "performance:pip_manage",
+  REPORTS_PERFORMANCE: "reports:performance",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -460,6 +466,42 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "timesheet",
     description: "View and export timesheet and attendance reconciliation reports",
   },
+  {
+    code: PERMISSIONS.PERFORMANCE_SELF,
+    module: "performance",
+    action: "self",
+    description: "View own goals, KPIs, and submit self-assessments and 360 feedback",
+  },
+  {
+    code: PERMISSIONS.PERFORMANCE_READ_TEAM,
+    module: "performance",
+    action: "read_team",
+    description: "View performance reviews and goals of authorized team members",
+  },
+  {
+    code: PERMISSIONS.PERFORMANCE_REVIEW,
+    module: "performance",
+    action: "review",
+    description: "Evaluate team goals, KPIs, and submit manager performance reviews",
+  },
+  {
+    code: PERMISSIONS.PERFORMANCE_MANAGE,
+    module: "performance",
+    action: "manage",
+    description: "Configure review cycles, KPIs, rating scales, and finalize reviews",
+  },
+  {
+    code: PERMISSIONS.PERFORMANCE_PIP_MANAGE,
+    module: "performance",
+    action: "pip_manage",
+    description: "Manage Performance Improvement Plans and development recommendations",
+  },
+  {
+    code: PERMISSIONS.REPORTS_PERFORMANCE,
+    module: "reports",
+    action: "performance",
+    description: "View and export performance management reports",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -500,6 +542,10 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.TIMESHEET_READ_TEAM,
     PERMISSIONS.TIMESHEET_APPROVE,
     PERMISSIONS.REPORTS_TIMESHEET,
+    PERMISSIONS.PERFORMANCE_SELF,
+    PERMISSIONS.PERFORMANCE_READ_TEAM,
+    PERMISSIONS.PERFORMANCE_REVIEW,
+    PERMISSIONS.REPORTS_PERFORMANCE,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -519,6 +565,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.PROJECT_READ,
     PERMISSIONS.TASK_READ,
     PERMISSIONS.TIMESHEET_SELF,
+    PERMISSIONS.PERFORMANCE_SELF,
   ],
 };
 

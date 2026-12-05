@@ -71,6 +71,7 @@ describe("Frontend role-based navigation configuration", () => {
       "payslips",
       "payroll-reports",
       "projects",
+      "performance",
       "reports",
       "roles",
       "audit-logs",
@@ -105,6 +106,7 @@ describe("Frontend role-based navigation configuration", () => {
       "team-incentives",
       "projects",
       "timesheets",
+      "performance",
     ]);
 
     expect(

@@ -1933,3 +1933,145 @@ export async function fetchAttendanceReconciliation(params?: {
     { method: "GET" }
   );
 }
+
+// =============================================================================
+// PHASE 9: PERFORMANCE MANAGEMENT
+// =============================================================================
+
+import type {
+  FeedbackRequestItem,
+  KPIItem,
+  PerformanceCycleItem,
+  PerformanceDashboardData,
+  PerformanceGoalItem,
+  PerformanceReviewItem,
+  PIPItem,
+} from "@/types/hrms";
+
+export async function fetchPerformanceDashboard() {
+  return apiRequest<PerformanceDashboardData>("/api/performance/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchPerformanceCycles() {
+  return apiRequest<PerformanceCycleItem[]>("/api/performance/cycles", {
+    method: "GET",
+  });
+}
+
+export async function createPerformanceCycle(body: Record<string, unknown>) {
+  return apiRequest<PerformanceCycleItem>("/api/performance/cycles", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updatePerformanceCycleStatus(
+  id: string,
+  status: string
+) {
+  return apiRequest<PerformanceCycleItem>(
+    `/api/performance/cycles/${id}/status`,
+    { method: "PATCH", body: { status } }
+  );
+}
+
+export async function fetchPerformanceGoals(params?: {
+  employeeId?: string;
+  cycleId?: string;
+}) {
+  return apiRequest<PerformanceGoalItem[]>(
+    `/api/performance/goals${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function createPerformanceGoal(body: Record<string, unknown>) {
+  return apiRequest<PerformanceGoalItem>("/api/performance/goals", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updatePerformanceGoal(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<PerformanceGoalItem>(`/api/performance/goals/${id}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function fetchKPIs() {
+  return apiRequest<KPIItem[]>("/api/performance/kpis", { method: "GET" });
+}
+
+export async function createKPI(body: Record<string, unknown>) {
+  return apiRequest<KPIItem>("/api/performance/kpis", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchPerformanceReviews(cycleId?: string) {
+  return apiRequest<PerformanceReviewItem[]>(
+    `/api/performance/reviews${toQueryString({ cycleId })}`,
+    { method: "GET" }
+  );
+}
+
+export async function submitSelfAssessment(
+  reviewId: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<PerformanceReviewItem>(
+    `/api/performance/reviews/${reviewId}/self`,
+    { method: "POST", body }
+  );
+}
+
+export async function submitManagerReview(
+  reviewId: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<PerformanceReviewItem>(
+    `/api/performance/reviews/${reviewId}/manager`,
+    { method: "POST", body }
+  );
+}
+
+export async function fetchFeedbackRequests() {
+  return apiRequest<FeedbackRequestItem[]>("/api/performance/feedback", {
+    method: "GET",
+  });
+}
+
+export async function createFeedbackRequest(body: Record<string, unknown>) {
+  return apiRequest<FeedbackRequestItem>("/api/performance/feedback", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function submitFeedbackResponse(
+  requestId: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<unknown>(`/api/performance/feedback/${requestId}/respond`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchPIPs() {
+  return apiRequest<PIPItem[]>("/api/performance/pips", { method: "GET" });
+}
+
+export async function createPIP(body: Record<string, unknown>) {
+  return apiRequest<PIPItem>("/api/performance/pips", {
+    method: "POST",
+    body,
+  });
+}

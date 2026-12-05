@@ -152,6 +152,14 @@ enum AuditAction {
   TIMESHEET_POLICY_UPDATE
   TIME_SESSION_START
   TIME_SESSION_STOP
+  PERFORMANCE_CYCLE_CREATE
+  PERFORMANCE_CYCLE_UPDATE
+  PERFORMANCE_GOAL_MANAGE
+  PERFORMANCE_KPI_MANAGE
+  PERFORMANCE_SELF_SUBMIT
+  PERFORMANCE_REVIEW_SUBMIT
+  PERFORMANCE_PIP_MANAGE
+  PERFORMANCE_FEEDBACK_SUBMIT
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -236,6 +244,13 @@ enum NotificationType {
   TIMESHEET_CORRECTION_REQUESTED
   TIMESHEET_REMINDER
   TIMESHEET_OVERTIME_FLAGGED
+  PERFORMANCE_REVIEW_ASSIGNED
+  PERFORMANCE_SELF_DUE
+  PERFORMANCE_MANAGER_REVIEW_DUE
+  PERFORMANCE_REVIEW_COMPLETED
+  PERFORMANCE_REVIEW_RETURNED
+  PERFORMANCE_FEEDBACK_REQUESTED
+  PERFORMANCE_PIP_UPDATED
   GENERAL
 }
 
@@ -424,6 +439,11 @@ model Company {
   timesheets        Timesheet[]
   timesheetEntries  TimesheetEntry[]
   timeSessions      TimeSession[]
+  performanceCycles PerformanceCycle[]
+  performanceGoals  PerformanceGoal[]
+  kpis              KPI[]
+  performancePIPs   PerformanceImprovementPlan[]
+  ratingScales      PerformanceRatingScale[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -838,6 +858,15 @@ model Employee {
   timeSessions            TimeSession[]
   reviewedTimesheets      TimesheetApproval[] @relation("TimesheetReviewer")
   timesheetComments       TimesheetComment[]  @relation("TimesheetCommentAuthor")
+  performanceReviews      PerformanceReview[] @relation("PerformanceReviewEmployee")
+  managedReviews          PerformanceReview[] @relation("PerformanceReviewManager")
+  performanceGoals        PerformanceGoal[]
+  employeeKpis            EmployeeKPI[]
+  feedbackRequestsAbout   FeedbackRequest[]   @relation("FeedbackSubject")
+  feedbackResponsesGiven  FeedbackResponse[]  @relation("FeedbackReviewer")
+  performancePIPs         PerformanceImprovementPlan[] @relation("PIPEmployee")
+  supervisedPIPs          PerformanceImprovementPlan[] @relation("PIPSupervisor")
+  developmentRecs         DevelopmentRecommendation[]
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -2301,4 +2330,261 @@ model TimesheetComment {
   author    Employee  @relation("TimesheetCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([timesheetId, createdAt])
+}
+
+// =============================================================================
+// PHASE 9: PERFORMANCE MANAGEMENT
+// =============================================================================
+
+enum ReviewFrequency {
+  MONTHLY
+  QUARTERLY
+  HALF_YEARLY
+  ANNUALLY
+  CUSTOM
+}
+
+enum PerformanceCycleStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum PerformanceReviewStatus {
+  NOT_STARTED
+  SELF_ASSESSMENT_DRAFT
+  SELF_ASSESSMENT_SUBMITTED
+  MANAGER_REVIEW_PENDING
+  HR_REVIEW_PENDING
+  RETURNED_FOR_CORRECTION
+  COMPLETED
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  DELAYED
+  CANCELLED
+}
+
+enum PIPStatus {
+  ACTIVE
+  EXTENDED
+  SUCCESSFUL
+  CLOSED
+}
+
+model PerformanceRatingScale {
+  id        String   @id @default(uuid()) @db.Uuid
+  companyId String   @db.Uuid
+  score     Int
+  label     String   @db.VarChar(80)
+  minAvg    Decimal  @db.Decimal(4, 2)
+  maxAvg    Decimal  @db.Decimal(4, 2)
+  createdAt DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, score])
+}
+
+model PerformanceCycle {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  companyId           String                 @db.Uuid
+  name                String                 @db.VarChar(180)
+  description         String?                @db.Text
+  frequency           ReviewFrequency        @default(QUARTERLY)
+  status              PerformanceCycleStatus @default(DRAFT)
+  startDate           DateTime               @db.Date
+  endDate             DateTime               @db.Date
+  selfReviewDeadline  DateTime?              @db.Date
+  managerDeadline     DateTime?              @db.Date
+  goalWeight          Int                    @default(40)
+  kpiWeight           Int                    @default(40)
+  competencyWeight    Int                    @default(20)
+  requireHrApproval   Boolean                @default(false)
+  createdByUserId     String?                @db.Uuid
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  company Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  reviews PerformanceReview[]
+  goals   PerformanceGoal[]
+
+  @@index([companyId, status])
+}
+
+model PerformanceReview {
+  id                    String                  @id @default(uuid()) @db.Uuid
+  cycleId               String                  @db.Uuid
+  employeeId            String                  @db.Uuid
+  managerId             String?                 @db.Uuid
+  status                PerformanceReviewStatus @default(NOT_STARTED)
+  selfRating            Decimal?                @db.Decimal(4, 2)
+  selfAchievements      String?                 @db.Text
+  selfChallenges        String?                 @db.Text
+  selfImprovementAreas  String?                 @db.Text
+  selfSubmittedAt       DateTime?
+  managerRating         Decimal?                @db.Decimal(4, 2)
+  managerStrengths      String?                 @db.Text
+  managerImprovements   String?                 @db.Text
+  managerFeedback       String?                 @db.Text
+  managerSubmittedAt    DateTime?
+  goalScore             Decimal?                @db.Decimal(4, 2)
+  kpiScore              Decimal?                @db.Decimal(4, 2)
+  overallScore          Decimal?                @db.Decimal(4, 2)
+  ratingLabel           String?                 @db.VarChar(80)
+  returnReason          String?                 @db.Text
+  finalizedAt           DateTime?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  cycle    PerformanceCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  employee Employee         @relation("PerformanceReviewEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  manager  Employee?        @relation("PerformanceReviewManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  @@unique([cycleId, employeeId])
+  @@index([employeeId, status])
+  @@index([managerId, status])
+}
+
+model PerformanceGoal {
+  id              String     @id @default(uuid()) @db.Uuid
+  companyId       String     @db.Uuid
+  cycleId         String?    @db.Uuid
+  employeeId      String     @db.Uuid
+  title           String     @db.VarChar(200)
+  description     String?    @db.Text
+  successCriteria String?    @db.Text
+  priority        String     @default("MEDIUM") @db.VarChar(20)
+  targetValue     Decimal?   @db.Decimal(12, 2)
+  currentValue    Decimal    @default(0) @db.Decimal(12, 2)
+  progressPercent Int        @default(0)
+  status          GoalStatus @default(NOT_STARTED)
+  startDate       DateTime?  @db.Date
+  deadline        DateTime?  @db.Date
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  company  Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  cycle    PerformanceCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  employee Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, status])
+  @@index([cycleId])
+}
+
+model KPI {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  name        String   @db.VarChar(180)
+  category    String   @db.VarChar(80)
+  description String?  @db.Text
+  unit        String   @default("%") @db.VarChar(30)
+  targetValue Decimal  @db.Decimal(12, 2)
+  weightage   Int      @default(20)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeKpis EmployeeKPI[]
+
+  @@index([companyId, isActive])
+}
+
+model EmployeeKPI {
+  id          String   @id @default(uuid()) @db.Uuid
+  kpiId       String   @db.Uuid
+  employeeId  String   @db.Uuid
+  targetValue Decimal  @db.Decimal(12, 2)
+  actualValue Decimal  @default(0) @db.Decimal(12, 2)
+  score       Decimal? @db.Decimal(5, 2)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kpi      KPI      @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([kpiId, employeeId])
+}
+
+model FeedbackRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  subjectId   String   @db.Uuid
+  title       String   @db.VarChar(200)
+  isAnonymous Boolean  @default(true)
+  deadline    DateTime? @db.Date
+  createdAt   DateTime @default(now())
+
+  subject   Employee           @relation("FeedbackSubject", fields: [subjectId], references: [id], onDelete: Cascade)
+  responses FeedbackResponse[]
+}
+
+model FeedbackResponse {
+  id           String   @id @default(uuid()) @db.Uuid
+  requestId    String   @db.Uuid
+  reviewerId   String   @db.Uuid
+  rating       Int      @default(3)
+  strengths    String   @db.Text
+  improvements String   @db.Text
+  submittedAt  DateTime @default(now())
+
+  request  FeedbackRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  reviewer Employee        @relation("FeedbackReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, reviewerId])
+}
+
+model PerformanceImprovementPlan {
+  id           String    @id @default(uuid()) @db.Uuid
+  companyId    String    @db.Uuid
+  employeeId   String    @db.Uuid
+  supervisorId String?   @db.Uuid
+  title        String    @db.VarChar(200)
+  concerns     String    @db.Text
+  objectives   String    @db.Text
+  status       PIPStatus @default(ACTIVE)
+  startDate    DateTime  @db.Date
+  endDate      DateTime  @db.Date
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  company    Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee   Employee       @relation("PIPEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  supervisor Employee?      @relation("PIPSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+  milestones PIPMilestone[]
+
+  @@index([employeeId, status])
+}
+
+model PIPMilestone {
+  id          String   @id @default(uuid()) @db.Uuid
+  pipId       String   @db.Uuid
+  title       String   @db.VarChar(200)
+  dueDate     DateTime @db.Date
+  isCompleted Boolean  @default(false)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  pip PerformanceImprovementPlan @relation(fields: [pipId], references: [id], onDelete: Cascade)
+}
+
+model DevelopmentRecommendation {
+  id          String   @id @default(uuid()) @db.Uuid
+  employeeId  String   @db.Uuid
+  skillGap    String   @db.VarChar(200)
+  training    String   @db.VarChar(200)
+  status      String   @default("RECOMMENDED") @db.VarChar(40)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
 }

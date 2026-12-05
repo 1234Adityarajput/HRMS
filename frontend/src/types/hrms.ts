@@ -2191,3 +2191,137 @@ export interface AttendanceReconciliationItem {
   discrepancy: number;
   status: string;
 }
+
+// =============================================================================
+// PHASE 9: PERFORMANCE MANAGEMENT TYPES
+// =============================================================================
+
+export type PerformanceCycleStatus =
+  | "DRAFT"
+  | "ACTIVE"
+  | "PAUSED"
+  | "COMPLETED"
+  | "ARCHIVED";
+
+export type PerformanceReviewStatus =
+  | "NOT_STARTED"
+  | "SELF_ASSESSMENT_DRAFT"
+  | "SELF_ASSESSMENT_SUBMITTED"
+  | "MANAGER_REVIEW_PENDING"
+  | "HR_REVIEW_PENDING"
+  | "RETURNED_FOR_CORRECTION"
+  | "COMPLETED";
+
+export type GoalStatus =
+  | "NOT_STARTED"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "DELAYED"
+  | "CANCELLED";
+
+export interface PerformanceDashboardData {
+  activeCycles: number;
+  totalReviews: number;
+  pendingSelfAssessments: number;
+  pendingManagerReviews: number;
+  completedReviews: number;
+  averageScore: number;
+  totalGoals: number;
+  completedGoals: number;
+}
+
+export interface PerformanceCycleItem {
+  id: string;
+  name: string;
+  description?: string | null;
+  frequency: string;
+  status: PerformanceCycleStatus;
+  startDate: string;
+  endDate: string;
+  goalWeight: number;
+  kpiWeight: number;
+  competencyWeight: number;
+  _count?: { reviews: number; goals: number };
+}
+
+export interface PerformanceGoalItem {
+  id: string;
+  title: string;
+  description?: string | null;
+  priority: string;
+  progressPercent: number;
+  status: GoalStatus;
+  deadline?: string | null;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+  cycle?: { id: string; name: string } | null;
+}
+
+export interface KPIItem {
+  id: string;
+  name: string;
+  category: string;
+  unit: string;
+  targetValue: string | number;
+  weightage: number;
+}
+
+export interface PerformanceReviewItem {
+  id: string;
+  cycleId: string;
+  employeeId: string;
+  status: PerformanceReviewStatus;
+  selfRating?: string | number | null;
+  selfAchievements?: string | null;
+  managerRating?: string | number | null;
+  managerFeedback?: string | null;
+  overallScore?: string | number | null;
+  ratingLabel?: string | null;
+  cycle?: { id: string; name: string; status: PerformanceCycleStatus };
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}
+
+export interface FeedbackRequestItem {
+  id: string;
+  title: string;
+  isAnonymous: boolean;
+  deadline?: string | null;
+  subject: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+  responses: Array<{
+    id: string;
+    rating: number;
+    strengths: string;
+    improvements: string;
+    reviewer?: { id: string; firstName: string; lastName: string } | null;
+  }>;
+}
+
+export interface PIPItem {
+  id: string;
+  title: string;
+  concerns: string;
+  objectives: string;
+  status: "ACTIVE" | "EXTENDED" | "SUCCESSFUL" | "CLOSED";
+  startDate: string;
+  endDate: string;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}
