@@ -181,6 +181,11 @@ enum AuditAction {
   ASSET_MAINTENANCE
   ASSET_REQUEST_MANAGE
   LICENSE_ASSIGN
+  EXPENSE_CLAIM_CREATE
+  EXPENSE_CLAIM_SUBMIT
+  EXPENSE_CLAIM_REVIEW
+  EXPENSE_REIMBURSE
+  EXPENSE_ADVANCE_MANAGE
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -287,6 +292,11 @@ enum NotificationType {
   ASSET_RETURN_REQUESTED
   ASSET_REQUEST_DECISION
   WARRANTY_EXPIRING
+  EXPENSE_SUBMITTED
+  EXPENSE_APPROVED
+  EXPENSE_REJECTED
+  EXPENSE_REIMBURSED
+  EXPENSE_ADVANCE_DECISION
   GENERAL
 }
 
@@ -491,6 +501,10 @@ model Company {
   assets            Asset[]
   assetRequests     AssetRequest[]
   softwareLicenses  SoftwareLicense[]
+  expenseCategories ExpenseCategory[]
+  expensePolicies   ExpensePolicy[]
+  expenseClaims     ExpenseClaim[]
+  expenseAdvances   ExpenseAdvance[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -923,6 +937,8 @@ model Employee {
   assetAllocations        AssetAllocation[]
   assetRequests           AssetRequest[]
   licenseAssignments      SoftwareLicenseAssignment[]
+  expenseClaims           ExpenseClaim[]
+  expenseAdvances         ExpenseAdvance[]
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -3207,4 +3223,145 @@ model AssetSetupRequest {
   updatedAt    DateTime @updatedAt
 
   onboarding EmployeeOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+}
+
+// =============================================================================
+// PHASE 13: EXPENSE MANAGEMENT
+// =============================================================================
+
+enum ExpenseClaimStatus {
+  DRAFT
+  SUBMITTED
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  RETURNED_FOR_CORRECTION
+  PARTIALLY_REIMBURSED
+  REIMBURSED
+  CANCELLED
+}
+
+enum ReimbursementMethod {
+  BANK_TRANSFER
+  UPI
+  CASH
+  OTHER
+}
+
+model ExpenseCategory {
+  id             String   @id @default(uuid()) @db.Uuid
+  companyId      String   @db.Uuid
+  name           String   @db.VarChar(120)
+  description    String?  @db.Text
+  maxLimit       Decimal? @db.Decimal(12, 2)
+  receiptRequired Boolean @default(true)
+  isReimbursable Boolean  @default(true)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  company Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  items   ExpenseItem[]
+
+  @@unique([companyId, name])
+}
+
+model ExpensePolicy {
+  id                 String   @id @default(uuid()) @db.Uuid
+  companyId          String   @db.Uuid
+  name               String   @db.VarChar(150)
+  dailyLimit         Decimal? @db.Decimal(12, 2)
+  monthlyLimit       Decimal? @db.Decimal(12, 2)
+  maxClaimDays       Int      @default(30)
+  allowSelfApproval  Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model ExpenseClaim {
+  id               String             @id @default(uuid()) @db.Uuid
+  companyId        String             @db.Uuid
+  employeeId       String             @db.Uuid
+  claimNumber      String             @unique @db.VarChar(40)
+  title            String             @db.VarChar(200)
+  totalAmount      Decimal            @default(0) @db.Decimal(14, 2)
+  reimbursedAmount Decimal            @default(0) @db.Decimal(14, 2)
+  status           ExpenseClaimStatus @default(DRAFT)
+  hasPolicyWarning Boolean            @default(false)
+  policyWarningMsg String?            @db.Text
+  rejectionReason  String?            @db.Text
+  submittedAt      DateTime?
+  approvedAt       DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  company   Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee  Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  items     ExpenseItem[]
+  approvals ExpenseApproval[]
+  payments  ReimbursementPayment[]
+
+  @@index([companyId, status])
+  @@index([employeeId, status])
+}
+
+model ExpenseItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  claimId     String   @db.Uuid
+  categoryId  String   @db.Uuid
+  expenseDate DateTime @db.Date
+  amount      Decimal  @db.Decimal(12, 2)
+  vendor      String?  @db.VarChar(150)
+  receiptNo   String?  @db.VarChar(80)
+  receiptUrl  String?  @db.Text
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  claim    ExpenseClaim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  category ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+}
+
+model ExpenseApproval {
+  id         String             @id @default(uuid()) @db.Uuid
+  claimId    String             @db.Uuid
+  reviewerId String?            @db.Uuid
+  action     ExpenseClaimStatus
+  comment    String?            @db.Text
+  createdAt  DateTime           @default(now())
+
+  claim ExpenseClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+}
+
+model ReimbursementPayment {
+  id          String              @id @default(uuid()) @db.Uuid
+  claimId     String              @db.Uuid
+  amount      Decimal             @db.Decimal(14, 2)
+  paymentDate DateTime            @db.Date
+  method      ReimbursementMethod @default(BANK_TRANSFER)
+  referenceNo String?             @db.VarChar(120)
+  remarks     String?             @db.Text
+  paidById    String?             @db.Uuid
+  createdAt   DateTime            @default(now())
+
+  claim ExpenseClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+}
+
+model ExpenseAdvance {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  employeeId  String   @db.Uuid
+  amount      Decimal  @db.Decimal(14, 2)
+  purpose     String   @db.Text
+  status      String   @default("PENDING") @db.VarChar(30)
+  settledAmt  Decimal  @default(0) @db.Decimal(14, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, status])
 }

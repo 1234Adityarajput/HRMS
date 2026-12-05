@@ -445,6 +445,14 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
           group: "Finance & Operations",
         },
         {
+          id: "expenses",
+          label: "Expenses",
+          href: "/expenses",
+          icon: "Receipt",
+          status: "active",
+          group: "Finance & Operations",
+        },
+        {
           id: "assets",
           label: "IT Assets",
           href: "/coming-soon?module=assets",

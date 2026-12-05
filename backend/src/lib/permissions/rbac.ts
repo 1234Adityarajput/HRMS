@@ -87,6 +87,12 @@ export const PERMISSIONS = {
   ASSET_READ: "asset:read",
   ASSET_MANAGE: "asset:manage",
   ASSET_APPROVE: "asset:approve",
+  EXPENSE_SELF: "expense:self",
+  EXPENSE_READ_TEAM: "expense:read_team",
+  EXPENSE_APPROVE: "expense:approve",
+  EXPENSE_MANAGE: "expense:manage",
+  EXPENSE_REIMBURSE: "expense:reimburse",
+  REPORTS_EXPENSE: "reports:expense",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -607,6 +613,42 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "approve",
     description: "Approve or reject employee asset requests",
   },
+  {
+    code: PERMISSIONS.EXPENSE_SELF,
+    module: "expense",
+    action: "self",
+    description: "Create, submit, and view own expense claims and advances",
+  },
+  {
+    code: PERMISSIONS.EXPENSE_READ_TEAM,
+    module: "expense",
+    action: "read_team",
+    description: "View expense claims of authorized team members",
+  },
+  {
+    code: PERMISSIONS.EXPENSE_APPROVE,
+    module: "expense",
+    action: "approve",
+    description: "Approve, reject, or return team expense claims",
+  },
+  {
+    code: PERMISSIONS.EXPENSE_MANAGE,
+    module: "expense",
+    action: "manage",
+    description: "Manage expense categories, policies, and all claims",
+  },
+  {
+    code: PERMISSIONS.EXPENSE_REIMBURSE,
+    module: "expense",
+    action: "reimburse",
+    description: "Process expense reimbursements and advance settlements",
+  },
+  {
+    code: PERMISSIONS.REPORTS_EXPENSE,
+    module: "reports",
+    action: "expense",
+    description: "View and export expense management reports",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -659,6 +701,10 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.ASSET_SELF,
     PERMISSIONS.ASSET_READ,
     PERMISSIONS.ASSET_APPROVE,
+    PERMISSIONS.EXPENSE_SELF,
+    PERMISSIONS.EXPENSE_READ_TEAM,
+    PERMISSIONS.EXPENSE_APPROVE,
+    PERMISSIONS.REPORTS_EXPENSE,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -681,6 +727,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.PERFORMANCE_SELF,
     PERMISSIONS.ONBOARDING_SELF,
     PERMISSIONS.ASSET_SELF,
+    PERMISSIONS.EXPENSE_SELF,
   ],
 };
 

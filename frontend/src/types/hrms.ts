@@ -2662,3 +2662,44 @@ export interface AssetRequestItem {
     employeeCode: string;
   };
 }
+
+// =============================================================================
+// PHASE 13: EXPENSE MANAGEMENT TYPES
+// =============================================================================
+
+export interface ExpenseDashboardData {
+  totalExpenses: number;
+  pendingAmount: number;
+  approvedAmount: number;
+  rejectedAmount: number;
+  reimbursedAmount: number;
+  outstandingAmount: number;
+  totalClaims: number;
+}
+
+export interface ExpenseCategoryItem {
+  id: string;
+  name: string;
+  description?: string | null;
+  maxLimit?: string | number | null;
+  receiptRequired: boolean;
+  isReimbursable: boolean;
+}
+
+export interface ExpenseClaimItem {
+  id: string;
+  claimNumber: string;
+  title: string;
+  totalAmount: string | number;
+  reimbursedAmount: string | number;
+  status: string;
+  hasPolicyWarning: boolean;
+  policyWarningMsg?: string | null;
+  createdAt: string;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}

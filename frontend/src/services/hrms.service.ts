@@ -2293,3 +2293,67 @@ export async function fetchAssetRequests() {
     method: "GET",
   });
 }
+
+// =============================================================================
+// PHASE 13: EXPENSE MANAGEMENT
+// =============================================================================
+
+import type {
+  ExpenseCategoryItem,
+  ExpenseClaimItem,
+  ExpenseDashboardData,
+} from "@/types/hrms";
+
+export async function fetchExpenseDashboard() {
+  return apiRequest<ExpenseDashboardData>("/api/expenses/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchExpenseCategories() {
+  return apiRequest<ExpenseCategoryItem[]>("/api/expenses/categories", {
+    method: "GET",
+  });
+}
+
+export async function createExpenseCategory(body: Record<string, unknown>) {
+  return apiRequest<ExpenseCategoryItem>("/api/expenses/categories", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchExpenseClaims(status?: string) {
+  return apiRequest<ExpenseClaimItem[]>(
+    `/api/expenses/claims${toQueryString({ status })}`,
+    { method: "GET" }
+  );
+}
+
+export async function createExpenseClaim(body: Record<string, unknown>) {
+  return apiRequest<ExpenseClaimItem>("/api/expenses/claims", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function reviewExpenseClaim(
+  id: string,
+  action: "APPROVED" | "REJECTED" | "RETURNED_FOR_CORRECTION",
+  comment?: string
+) {
+  return apiRequest<ExpenseClaimItem>(`/api/expenses/claims/${id}/review`, {
+    method: "POST",
+    body: { action, comment },
+  });
+}
+
+export async function reimburseExpenseClaim(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<unknown>(`/api/expenses/claims/${id}/reimburse`, {
+    method: "POST",
+    body,
+  });
+}
