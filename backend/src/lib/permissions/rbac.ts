@@ -104,6 +104,11 @@ export const PERMISSIONS = {
   CALENDAR_READ: "calendar:read",
   CALENDAR_MANAGE: "calendar:manage",
   EVENT_MANAGE: "event:manage",
+  EXIT_SELF: "exit:self",
+  EXIT_READ_TEAM: "exit:read_team",
+  EXIT_APPROVE: "exit:approve",
+  EXIT_MANAGE: "exit:manage",
+  SETTLEMENT_MANAGE: "settlement:manage",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -726,6 +731,36 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "manage",
     description: "Create and manage company events and registrations",
   },
+  {
+    code: PERMISSIONS.EXIT_SELF,
+    module: "exit",
+    action: "self",
+    description: "Submit, view, and withdraw own resignation request",
+  },
+  {
+    code: PERMISSIONS.EXIT_READ_TEAM,
+    module: "exit",
+    action: "read_team",
+    description: "View resignation requests of authorized team members",
+  },
+  {
+    code: PERMISSIONS.EXIT_APPROVE,
+    module: "exit",
+    action: "approve",
+    description: "Approve or reject team resignation requests",
+  },
+  {
+    code: PERMISSIONS.EXIT_MANAGE,
+    module: "exit",
+    action: "manage",
+    description: "Manage exit clearances, interviews, and final employee deactivation",
+  },
+  {
+    code: PERMISSIONS.SETTLEMENT_MANAGE,
+    module: "exit",
+    action: "settlement_manage",
+    description: "Manage full and final settlements and payments",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -786,6 +821,9 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.DOCUMENT_READ,
     PERMISSIONS.ANNOUNCEMENT_READ,
     PERMISSIONS.CALENDAR_READ,
+    PERMISSIONS.EXIT_SELF,
+    PERMISSIONS.EXIT_READ_TEAM,
+    PERMISSIONS.EXIT_APPROVE,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -812,6 +850,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.DOCUMENT_SELF,
     PERMISSIONS.ANNOUNCEMENT_READ,
     PERMISSIONS.CALENDAR_READ,
+    PERMISSIONS.EXIT_SELF,
   ],
 };
 

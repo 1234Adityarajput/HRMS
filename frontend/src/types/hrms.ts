@@ -2846,3 +2846,38 @@ export interface SavedReportItem {
   category: string;
   createdAt: string;
 }
+
+// =============================================================================
+// PHASE 18: RESIGNATION & EXIT MANAGEMENT TYPES
+// =============================================================================
+
+export interface ExitDashboardData {
+  totalResignations: number;
+  pendingApproval: number;
+  servingNotice: number;
+  completedExits: number;
+  withdrawn: number;
+}
+
+export interface ExitClearanceTaskItem {
+  id: string;
+  department: string;
+  title: string;
+  status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "WAIVED";
+}
+
+export interface ResignationRequestItem {
+  id: string;
+  resignationDate: string;
+  proposedLastDay: string;
+  noticePeriodDays: number;
+  reason: string;
+  status: string;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+  clearanceTasks?: ExitClearanceTaskItem[];
+}

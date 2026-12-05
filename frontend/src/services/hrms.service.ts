@@ -2531,3 +2531,52 @@ export async function downloadReportCsv(category = "all") {
     `hrms-${category}-report.csv`
   );
 }
+
+// =============================================================================
+// PHASE 18: RESIGNATION & EXIT MANAGEMENT
+// =============================================================================
+
+import type { ExitDashboardData, ResignationRequestItem } from "@/types/hrms";
+
+export async function fetchExitDashboard() {
+  return apiRequest<ExitDashboardData>("/api/exit/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchResignations() {
+  return apiRequest<ResignationRequestItem[]>("/api/exit/resignations", {
+    method: "GET",
+  });
+}
+
+export async function submitResignation(body: Record<string, unknown>) {
+  return apiRequest<ResignationRequestItem>("/api/exit/resignations", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function reviewResignation(
+  id: string,
+  action: "MANAGER_APPROVED" | "HR_APPROVED" | "REJECTED",
+  rejectionReason?: string
+) {
+  return apiRequest<ResignationRequestItem>(
+    `/api/exit/resignations/${id}/review`,
+    { method: "POST", body: { action, rejectionReason } }
+  );
+}
+
+export async function updateClearanceTask(taskId: string, status: string) {
+  return apiRequest<unknown>(`/api/exit/clearance/${taskId}`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
+export async function completeEmployeeExit(id: string) {
+  return apiRequest<unknown>(`/api/exit/resignations/${id}/complete`, {
+    method: "POST",
+  });
+}

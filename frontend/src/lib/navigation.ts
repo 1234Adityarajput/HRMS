@@ -477,6 +477,14 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
           group: "Finance & Operations",
         },
         {
+          id: "exit",
+          label: "Exit Management",
+          href: "/exit",
+          icon: "LogOut",
+          status: "active",
+          group: "Finance & Operations",
+        },
+        {
           id: "assets",
           label: "IT Assets",
           href: "/coming-soon?module=assets",

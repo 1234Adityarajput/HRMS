@@ -196,6 +196,12 @@ enum AuditAction {
   EVENT_CREATE
   EVENT_REGISTER
   OPTIONAL_HOLIDAY_SELECT
+  RESIGNATION_SUBMIT
+  RESIGNATION_REVIEW
+  RESIGNATION_WITHDRAW
+  EXIT_CLEARANCE_UPDATE
+  SETTLEMENT_APPROVE
+  EMPLOYEE_EXITED
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -315,6 +321,11 @@ enum NotificationType {
   HOLIDAY_PUBLISHED
   EVENT_PUBLISHED
   EVENT_REGISTERED
+  RESIGNATION_SUBMITTED
+  RESIGNATION_DECISION
+  EXIT_CLEARANCE_ASSIGNED
+  SETTLEMENT_PROCESSED
+  EXIT_COMPLETED
   GENERAL
 }
 
@@ -531,6 +542,7 @@ model Company {
   announcements      Announcement[]
   companyEvents      CompanyEvent[]
   savedReports       SavedReport[]
+  resignations       ResignationRequest[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -972,6 +984,7 @@ model Employee {
   announcementAcks        AnnouncementAcknowledgement[]
   optionalHolidaySels     OptionalHolidaySelection[]
   eventRegistrations      EventRegistration[]
+  resignations            ResignationRequest[]
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -3205,6 +3218,99 @@ model AssetRequest {
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([companyId, status])
+}
+
+// =============================================================================
+// PHASE 18: RESIGNATION & EXIT MANAGEMENT
+// =============================================================================
+
+enum ResignationStatus {
+  DRAFT
+  SUBMITTED
+  MANAGER_APPROVED
+  HR_APPROVED
+  REJECTED
+  WITHDRAWN
+  COMPLETED
+}
+
+enum ClearanceStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  WAIVED
+}
+
+enum SettlementStatus {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+model ResignationRequest {
+  id                  String            @id @default(uuid()) @db.Uuid
+  companyId           String            @db.Uuid
+  employeeId          String            @db.Uuid
+  resignationDate     DateTime          @db.Date
+  proposedLastDay     DateTime          @db.Date
+  approvedLastDay     DateTime?         @db.Date
+  noticePeriodDays    Int               @default(30)
+  reason              String            @db.VarChar(200)
+  comments            String?           @db.Text
+  status              ResignationStatus @default(SUBMITTED)
+  rejectionReason     String?           @db.Text
+  withdrawalReason    String?           @db.Text
+  exitedAt            DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  company        Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee       Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  clearanceTasks ExitClearanceTask[]
+  exitInterview  ExitInterview?
+  settlement     FinalSettlement?
+
+  @@index([companyId, status])
+  @@index([employeeId, status])
+}
+
+model ExitClearanceTask {
+  id            String          @id @default(uuid()) @db.Uuid
+  resignationId String          @db.Uuid
+  department    String          @db.VarChar(80)
+  title         String          @db.VarChar(200)
+  status        ClearanceStatus @default(PENDING)
+  remarks       String?         @db.Text
+  completedAt   DateTime?
+  createdAt     DateTime        @default(now())
+
+  resignation ResignationRequest @relation(fields: [resignationId], references: [id], onDelete: Cascade)
+}
+
+model ExitInterview {
+  id            String    @id @default(uuid()) @db.Uuid
+  resignationId String    @unique @db.Uuid
+  scheduledAt   DateTime?
+  feedback      String?   @db.Text
+  isCompleted   Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  resignation ResignationRequest @relation(fields: [resignationId], references: [id], onDelete: Cascade)
+}
+
+model FinalSettlement {
+  id            String           @id @default(uuid()) @db.Uuid
+  resignationId String           @unique @db.Uuid
+  totalEarnings Decimal          @default(0) @db.Decimal(14, 2)
+  totalDeduct   Decimal          @default(0) @db.Decimal(14, 2)
+  netPayable    Decimal          @default(0) @db.Decimal(14, 2)
+  status        SettlementStatus @default(DRAFT)
+  paymentRef    String?          @db.VarChar(120)
+  paidAt        DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  resignation ResignationRequest @relation(fields: [resignationId], references: [id], onDelete: Cascade)
 }
 
 // =============================================================================

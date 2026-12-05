@@ -79,6 +79,7 @@ describe("Frontend role-based navigation configuration", () => {
       "documents",
       "announcements",
       "calendar",
+      "exit",
       "reports",
       "roles",
       "audit-logs",
