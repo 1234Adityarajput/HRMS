@@ -43,6 +43,7 @@ describe("Frontend role-based navigation configuration", () => {
       "org-chart",
       "transfers",
       "org-reports",
+      "onboarding",
       "my-attendance",
       "attendance-overview",
       "attendance-history",
@@ -59,6 +60,7 @@ describe("Frontend role-based navigation configuration", () => {
       "leave-policies",
       "leave-balances",
       "leave-reports",
+      "timesheets",
       "payroll-admin",
       "salary-structures",
       "employee-salaries",
@@ -83,6 +85,7 @@ describe("Frontend role-based navigation configuration", () => {
       "reports",
       "roles",
       "audit-logs",
+      "settings",
     ]);
 
     expect(
@@ -115,6 +118,8 @@ describe("Frontend role-based navigation configuration", () => {
       "projects",
       "timesheets",
       "performance",
+      "announcements",
+      "calendar",
     ]);
 
     expect(
@@ -133,9 +138,15 @@ describe("Frontend role-based navigation configuration", () => {
       "leave-history",
       "leave-balances",
       "leave-calendar",
+      "my-timesheets",
       "my-payroll",
       "my-payslips",
       "advances-loans",
+      "my-expenses",
+      "my-assets",
+      "my-documents",
+      "announcements",
+      "calendar",
     ]);
 
     // Ensure Managers/Employees never expose admin salary structures or processing nav
