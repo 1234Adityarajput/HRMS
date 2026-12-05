@@ -1780,3 +1780,156 @@ export async function fetchEmployeeWorkload(departmentId?: string) {
     { method: "GET" }
   );
 }
+
+// =============================================================================
+// PHASE 8: TIMESHEET MANAGEMENT
+// =============================================================================
+
+import type {
+  AttendanceReconciliationItem,
+  TimesheetDashboardData,
+  TimesheetEntryItem,
+  TimesheetItem,
+  TimesheetPolicyItem,
+  TimeSessionItem,
+} from "@/types/hrms";
+
+export async function fetchTimesheetDashboard() {
+  return apiRequest<TimesheetDashboardData>("/api/timesheets/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchTimesheetPolicy() {
+  return apiRequest<TimesheetPolicyItem>("/api/timesheets/policy", {
+    method: "GET",
+  });
+}
+
+export async function updateTimesheetPolicy(body: Record<string, unknown>) {
+  return apiRequest<TimesheetPolicyItem>("/api/timesheets/policy", {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchTimesheetEntries(params?: {
+  employeeId?: string;
+  projectId?: string;
+  startDate?: string;
+  endDate?: string;
+  status?: string;
+}) {
+  return apiRequest<TimesheetEntryItem[]>(
+    `/api/timesheets/entries${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function createTimesheetEntry(body: Record<string, unknown>) {
+  return apiRequest<TimesheetEntryItem>("/api/timesheets/entries", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateTimesheetEntry(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<TimesheetEntryItem>(`/api/timesheets/entries/${id}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function deleteTimesheetEntry(id: string) {
+  return apiRequest<{ id: string }>(`/api/timesheets/entries/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchTimesheets(params?: {
+  status?: string;
+  employeeId?: string;
+}) {
+  return apiRequest<TimesheetItem[]>(
+    `/api/timesheets${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchTimesheetById(id: string) {
+  return apiRequest<TimesheetItem>(`/api/timesheets/${id}`, { method: "GET" });
+}
+
+export async function submitTimesheet(body: {
+  periodType: "DAILY" | "WEEKLY";
+  periodStart: string;
+  periodEnd: string;
+}) {
+  return apiRequest<TimesheetItem>("/api/timesheets/submit", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function reviewTimesheet(
+  id: string,
+  body: {
+    action: "APPROVED" | "REJECTED" | "CORRECTION_REQUESTED";
+    comment?: string | null;
+  }
+) {
+  return apiRequest<TimesheetItem>(`/api/timesheets/${id}/review`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchActiveTimer() {
+  return apiRequest<TimeSessionItem | null>("/api/timesheets/timer", {
+    method: "GET",
+  });
+}
+
+export async function startTimer(body: {
+  projectId: string;
+  taskId?: string | null;
+  description?: string | null;
+}) {
+  return apiRequest<TimeSessionItem>("/api/timesheets/timer", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function pauseTimer(id: string) {
+  return apiRequest<TimeSessionItem>(`/api/timesheets/timer/${id}/pause`, {
+    method: "POST",
+  });
+}
+
+export async function resumeTimer(id: string) {
+  return apiRequest<TimeSessionItem>(`/api/timesheets/timer/${id}/resume`, {
+    method: "POST",
+  });
+}
+
+export async function stopTimer(id: string) {
+  return apiRequest<{ session: TimeSessionItem; entry: TimesheetEntryItem }>(
+    `/api/timesheets/timer/${id}/stop`,
+    { method: "POST" }
+  );
+}
+
+export async function fetchAttendanceReconciliation(params?: {
+  startDate?: string;
+  endDate?: string;
+  employeeId?: string;
+}) {
+  return apiRequest<AttendanceReconciliationItem[]>(
+    `/api/timesheets/reconciliation${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}

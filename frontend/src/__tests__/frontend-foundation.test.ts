@@ -104,6 +104,7 @@ describe("Frontend role-based navigation configuration", () => {
       "advances-loans",
       "team-incentives",
       "projects",
+      "timesheets",
     ]);
 
     expect(

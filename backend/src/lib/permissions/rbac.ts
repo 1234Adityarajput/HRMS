@@ -60,6 +60,12 @@ export const PERMISSIONS = {
   TASK_MANAGE: "task:manage",
   TASK_ASSIGN: "task:assign",
   WORKLOAD_READ: "workload:read",
+  TIMESHEET_SELF: "timesheet:self",
+  TIMESHEET_READ_TEAM: "timesheet:read_team",
+  TIMESHEET_APPROVE: "timesheet:approve",
+  TIMESHEET_MANAGE: "timesheet:manage",
+  TIMESHEET_POLICY_MANAGE: "timesheet:policy_manage",
+  REPORTS_TIMESHEET: "reports:timesheet",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -418,6 +424,42 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "read",
     description: "View employee project allocation and task workload analytics",
   },
+  {
+    code: PERMISSIONS.TIMESHEET_SELF,
+    module: "timesheet",
+    action: "self",
+    description: "Create, edit, submit own timesheets and use time tracker",
+  },
+  {
+    code: PERMISSIONS.TIMESHEET_READ_TEAM,
+    module: "timesheet",
+    action: "read_team",
+    description: "View timesheets of authorized team members",
+  },
+  {
+    code: PERMISSIONS.TIMESHEET_APPROVE,
+    module: "timesheet",
+    action: "approve",
+    description: "Approve, reject, or request corrections on team timesheets",
+  },
+  {
+    code: PERMISSIONS.TIMESHEET_MANAGE,
+    module: "timesheet",
+    action: "manage",
+    description: "View all company timesheets and perform authorized overrides",
+  },
+  {
+    code: PERMISSIONS.TIMESHEET_POLICY_MANAGE,
+    module: "timesheet",
+    action: "policy_manage",
+    description: "Configure company timesheet policies and hour limits",
+  },
+  {
+    code: PERMISSIONS.REPORTS_TIMESHEET,
+    module: "reports",
+    action: "timesheet",
+    description: "View and export timesheet and attendance reconciliation reports",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -454,6 +496,10 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.TASK_MANAGE,
     PERMISSIONS.TASK_ASSIGN,
     PERMISSIONS.WORKLOAD_READ,
+    PERMISSIONS.TIMESHEET_SELF,
+    PERMISSIONS.TIMESHEET_READ_TEAM,
+    PERMISSIONS.TIMESHEET_APPROVE,
+    PERMISSIONS.REPORTS_TIMESHEET,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -472,6 +518,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.PAYROLL_SELF,
     PERMISSIONS.PROJECT_READ,
     PERMISSIONS.TASK_READ,
+    PERMISSIONS.TIMESHEET_SELF,
   ],
 };
 

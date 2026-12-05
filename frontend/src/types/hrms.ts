@@ -2078,3 +2078,116 @@ export interface EmployeeWorkloadItem {
   overdueTaskCount: number;
   estimatedHours: number;
 }
+
+// =============================================================================
+// PHASE 8: TIMESHEET MANAGEMENT TYPES
+// =============================================================================
+
+export type TimesheetStatus =
+  | "DRAFT"
+  | "SUBMITTED"
+  | "APPROVED"
+  | "REJECTED"
+  | "CORRECTION_REQUESTED";
+
+export type TimeSessionStatus = "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED";
+
+export interface TimesheetPolicyItem {
+  id: string;
+  dailyMaxHours: string | number;
+  weeklyTargetHours: string | number;
+  weeklyMaxHours: string | number;
+  overtimeThresholdDaily: string | number;
+  allowFutureEntries: boolean;
+  requireTaskSelection: boolean;
+  allowHolidayLogging: boolean;
+}
+
+export interface TimesheetEntryItem {
+  id: string;
+  timesheetId?: string | null;
+  employeeId: string;
+  projectId: string;
+  taskId?: string | null;
+  workDate: string;
+  startTime: string;
+  endTime: string;
+  breakMinutes: number;
+  totalHours: string | number;
+  isOvertime: boolean;
+  isBillable: boolean;
+  source: string;
+  description?: string | null;
+  status: TimesheetStatus;
+  project?: { id: string; code: string; name: string };
+  task?: { id: string; taskKey: string; title: string } | null;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+}
+
+export interface TimesheetItem {
+  id: string;
+  employeeId: string;
+  periodType: "DAILY" | "WEEKLY";
+  periodStart: string;
+  periodEnd: string;
+  status: TimesheetStatus;
+  totalHours: string | number;
+  overtimeHours: string | number;
+  submittedAt?: string | null;
+  approvedAt?: string | null;
+  rejectionReason?: string | null;
+  employee?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+  entries?: TimesheetEntryItem[];
+  approvals?: Array<{
+    id: string;
+    action: TimesheetStatus;
+    comment?: string | null;
+    createdAt: string;
+    reviewer?: { id: string; firstName: string; lastName: string } | null;
+  }>;
+  _count?: { entries: number };
+}
+
+export interface TimeSessionItem {
+  id: string;
+  projectId: string;
+  taskId?: string | null;
+  description?: string | null;
+  status: TimeSessionStatus;
+  startedAt: string;
+  lastResumedAt?: string | null;
+  pausedAt?: string | null;
+  elapsedSeconds: number;
+  project?: { id: string; code: string; name: string };
+  task?: { id: string; taskKey: string; title: string } | null;
+}
+
+export interface TimesheetDashboardData {
+  totalLoggedHours: number;
+  approvedHours: number;
+  overtimeHours: number;
+  pendingApprovals: number;
+  approvedTimesheets: number;
+  rejectedTimesheets: number;
+}
+
+export interface AttendanceReconciliationItem {
+  employeeId: string;
+  employeeName: string;
+  employeeCode: string;
+  date: string;
+  attendanceHours: number;
+  timesheetHours: number;
+  discrepancy: number;
+  status: string;
+}

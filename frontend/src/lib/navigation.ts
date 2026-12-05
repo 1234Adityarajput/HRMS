@@ -744,9 +744,9 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
         {
           id: "timesheets",
           label: "Timesheets",
-          href: "/coming-soon?module=timesheets",
+          href: "/timesheets",
           icon: "Timer",
-          status: "planned",
+          status: "active",
           group: "Work & Performance",
         },
         {

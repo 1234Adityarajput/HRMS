@@ -143,6 +143,15 @@ enum AuditAction {
   TASK_ASSIGN
   TASK_COMMENT_CREATE
   TASK_DEPENDENCY_MANAGE
+  TIMESHEET_CREATE
+  TIMESHEET_UPDATE
+  TIMESHEET_SUBMIT
+  TIMESHEET_APPROVE
+  TIMESHEET_REJECT
+  TIMESHEET_OVERRIDE
+  TIMESHEET_POLICY_UPDATE
+  TIME_SESSION_START
+  TIME_SESSION_STOP
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -221,6 +230,12 @@ enum NotificationType {
   TASK_COMMENTED
   TASK_MENTIONED
   TASK_DUE_REMINDER
+  TIMESHEET_SUBMITTED
+  TIMESHEET_APPROVED
+  TIMESHEET_REJECTED
+  TIMESHEET_CORRECTION_REQUESTED
+  TIMESHEET_REMINDER
+  TIMESHEET_OVERTIME_FLAGGED
   GENERAL
 }
 
@@ -405,6 +420,10 @@ model Company {
   leaveBalances     LeaveBalance[]
   leaveApplications LeaveApplication[]
   leaveBalanceTxns  LeaveBalanceTransaction[]
+  timesheetPolicy   TimesheetPolicy?
+  timesheets        Timesheet[]
+  timesheetEntries  TimesheetEntry[]
+  timeSessions      TimeSession[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -814,6 +833,11 @@ model Employee {
   taskComments            TaskComment[]
   taskActivities          TaskActivity[]
   uploadedTaskAttachments TaskAttachment[]
+  timesheets              Timesheet[]
+  timesheetEntries        TimesheetEntry[]
+  timeSessions            TimeSession[]
+  reviewedTimesheets      TimesheetApproval[] @relation("TimesheetReviewer")
+  timesheetComments       TimesheetComment[]  @relation("TimesheetCommentAuthor")
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -1961,8 +1985,10 @@ model Project {
   company    Company         @relation(fields: [companyId], references: [id], onDelete: Restrict)
   department Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   manager    Employee?       @relation("ProjectManagerEmployee", fields: [managerId], references: [id], onDelete: SetNull)
-  members    ProjectMember[]
-  tasks      Task[]
+  members          ProjectMember[]
+  tasks            Task[]
+  timesheetEntries TimesheetEntry[]
+  timeSessions     TimeSession[]
 
   @@index([companyId, status])
   @@index([companyId, isActive, isArchived])
@@ -2021,8 +2047,10 @@ model Task {
   dependents   TaskDependency[] @relation("BlockingTask")
   comments     TaskComment[]
   activities   TaskActivity[]
-  attachments  TaskAttachment[]
-  labels       TaskLabel[]
+  attachments      TaskAttachment[]
+  labels           TaskLabel[]
+  timesheetEntries TimesheetEntry[]
+  timeSessions     TimeSession[]
 
   @@index([companyId, status])
   @@index([projectId, status])
@@ -2120,4 +2148,157 @@ model TaskLabel {
   company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@unique([companyId, name])
+}
+
+// =============================================================================
+// PHASE 8: TIMESHEET MANAGEMENT
+// =============================================================================
+
+enum TimesheetStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CORRECTION_REQUESTED
+}
+
+enum TimesheetPeriodType {
+  DAILY
+  WEEKLY
+}
+
+enum TimeSessionStatus {
+  RUNNING
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+model TimesheetPolicy {
+  id                     String   @id @default(uuid()) @db.Uuid
+  companyId              String   @unique @db.Uuid
+  dailyMaxHours          Decimal  @default(12) @db.Decimal(5, 2)
+  weeklyTargetHours      Decimal  @default(40) @db.Decimal(5, 2)
+  weeklyMaxHours         Decimal  @default(60) @db.Decimal(5, 2)
+  overtimeThresholdDaily Decimal  @default(8) @db.Decimal(5, 2)
+  allowFutureEntries     Boolean  @default(false)
+  requireTaskSelection   Boolean  @default(true)
+  allowHolidayLogging    Boolean  @default(false)
+  updatedByUserId        String?  @db.Uuid
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model Timesheet {
+  id                String              @id @default(uuid()) @db.Uuid
+  companyId         String              @db.Uuid
+  employeeId        String              @db.Uuid
+  periodType        TimesheetPeriodType @default(WEEKLY)
+  periodStart       DateTime            @db.Date
+  periodEnd         DateTime            @db.Date
+  status            TimesheetStatus     @default(DRAFT)
+  totalHours        Decimal             @default(0) @db.Decimal(7, 2)
+  overtimeHours     Decimal             @default(0) @db.Decimal(7, 2)
+  submittedAt       DateTime?
+  approvedAt        DateTime?
+  approvedById      String?             @db.Uuid
+  rejectionReason   String?             @db.Text
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  company    Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee   Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  entries    TimesheetEntry[]
+  approvals  TimesheetApproval[]
+  comments   TimesheetComment[]
+
+  @@unique([employeeId, periodStart, periodEnd])
+  @@index([companyId, status])
+  @@index([employeeId, status])
+}
+
+model TimesheetEntry {
+  id               String          @id @default(uuid()) @db.Uuid
+  companyId        String          @db.Uuid
+  timesheetId      String?         @db.Uuid
+  employeeId       String          @db.Uuid
+  projectId        String          @db.Uuid
+  taskId           String?         @db.Uuid
+  workDate         DateTime        @db.Date
+  startTime        DateTime
+  endTime          DateTime
+  breakMinutes     Int             @default(0)
+  totalHours       Decimal         @db.Decimal(6, 2)
+  isOvertime       Boolean         @default(false)
+  isBillable       Boolean         @default(true)
+  source           String          @default("MANUAL") @db.VarChar(20)
+  description      String?         @db.Text
+  status           TimesheetStatus @default(DRAFT)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  timesheet Timesheet? @relation(fields: [timesheetId], references: [id], onDelete: SetNull)
+  employee  Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  task      Task?      @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, workDate])
+  @@index([employeeId, workDate])
+  @@index([projectId, status])
+  @@index([taskId, status])
+}
+
+model TimeSession {
+  id             String            @id @default(uuid()) @db.Uuid
+  companyId      String            @db.Uuid
+  employeeId     String            @db.Uuid
+  projectId      String            @db.Uuid
+  taskId         String?           @db.Uuid
+  description    String?           @db.Text
+  status         TimeSessionStatus @default(RUNNING)
+  startedAt      DateTime
+  lastResumedAt  DateTime?
+  pausedAt       DateTime?
+  stoppedAt      DateTime?
+  elapsedSeconds Int               @default(0)
+  entryId        String?           @db.Uuid
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  task     Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId, status])
+}
+
+model TimesheetApproval {
+  id          String          @id @default(uuid()) @db.Uuid
+  timesheetId String          @db.Uuid
+  reviewerId  String?         @db.Uuid
+  action      TimesheetStatus
+  comment     String?         @db.Text
+  createdAt   DateTime        @default(now())
+
+  timesheet Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  reviewer  Employee? @relation("TimesheetReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([timesheetId, createdAt])
+}
+
+model TimesheetComment {
+  id          String   @id @default(uuid()) @db.Uuid
+  timesheetId String   @db.Uuid
+  authorId    String   @db.Uuid
+  content     String   @db.Text
+  createdAt   DateTime @default(now())
+
+  timesheet Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  author    Employee  @relation("TimesheetCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([timesheetId, createdAt])
 }
