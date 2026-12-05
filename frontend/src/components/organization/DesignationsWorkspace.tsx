@@ -78,6 +78,8 @@ export function DesignationsWorkspace() {
       title: "",
       code: "",
       departmentId: "",
+      reportingDesignationId: "",
+      employmentCategory: "",
       level: 1,
       description: "",
     },
@@ -130,6 +132,8 @@ export function DesignationsWorkspace() {
       title: "",
       code: "",
       departmentId: "",
+      reportingDesignationId: "",
+      employmentCategory: "",
       level: 1,
       description: "",
     });
@@ -142,6 +146,8 @@ export function DesignationsWorkspace() {
       title: item.title,
       code: item.code,
       departmentId: item.department?.id ?? "",
+      reportingDesignationId: item.reportingDesignation?.id ?? "",
+      employmentCategory: item.employmentCategory ?? "",
       level: item.level,
       description: item.description ?? "",
     });
@@ -164,6 +170,8 @@ export function DesignationsWorkspace() {
       title: values.title,
       code: values.code,
       departmentId: values.departmentId || null,
+      reportingDesignationId: values.reportingDesignationId || null,
+      employmentCategory: values.employmentCategory || null,
       level: Number(values.level),
       description: values.description || undefined,
     };
@@ -429,6 +437,41 @@ export function DesignationsWorkspace() {
             {errors.level && (
               <p className="text-xs text-destructive">{errors.level.message}</p>
             )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="desig-cat">Employment Category</Label>
+            <select
+              id="desig-cat"
+              className={SELECT_CLASS}
+              {...register("employmentCategory")}
+            >
+              <option value="">Any Category</option>
+              <option value="FULL_TIME">Full Time</option>
+              <option value="PART_TIME">Part Time</option>
+              <option value="CONTRACT">Contract</option>
+              <option value="INTERN">Intern</option>
+              <option value="CONSULTANT">Consultant</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="desig-rep">Reporting Designation</Label>
+            <select
+              id="desig-rep"
+              className={SELECT_CLASS}
+              {...register("reportingDesignationId")}
+            >
+              <option value="">Top Level / None</option>
+              {designations
+                .filter((d) => !editing || d.id !== editing.id)
+                .map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.title} (Level {d.level})
+                  </option>
+                ))}
+            </select>
           </div>
         </div>
 

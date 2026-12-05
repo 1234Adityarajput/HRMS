@@ -25,9 +25,82 @@ export interface BranchItem {
   id: string;
   name: string;
   code: string;
+  email?: string | null;
+  phone?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
   city?: string | null;
+  state?: string | null;
   country?: string | null;
+  postalCode?: string | null;
+  timezone?: string | null;
   isHeadquarters: boolean;
+  isActive?: boolean;
+  managerEmployee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    workEmail: string;
+  } | null;
+  _count?: {
+    employees: number;
+    departments: number;
+    teams: number;
+  };
+}
+
+export interface BranchDetail extends BranchItem {
+  departments: Array<{
+    id: string;
+    name: string;
+    code: string;
+    isActive: boolean;
+    _count: { employees: number };
+  }>;
+  employees: Array<{
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    workEmail: string;
+    isActive: boolean;
+    employmentStatus: EmploymentStatus;
+    department?: { id: string; name: string; code: string } | null;
+    designation?: { id: string; title: string } | null;
+  }>;
+}
+
+export interface CostCenterItem {
+  id: string;
+  name: string;
+  code: string;
+  description?: string | null;
+  annualBudget?: string | number | null;
+  isActive: boolean;
+  _count?: { departments: number };
+}
+
+export interface CompanyProfileItem {
+  id: string;
+  name: string;
+  legalName?: string | null;
+  code: string;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  taxId?: string | null;
+  registrationNo?: string | null;
+  timezone: string;
+  currency: string;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  postalCode?: string | null;
+  requireTransferApproval: boolean;
+  allowMultiTeamMembership: boolean;
 }
 
 export interface EmployeeManagerLink {
@@ -115,9 +188,11 @@ export interface DepartmentSummary {
   name: string;
   code: string;
   description?: string | null;
+  annualBudget?: string | number | null;
   isActive: boolean;
   branch?: { id: string; name: string; code: string } | null;
   parentDepartment?: { id: string; name: string; code: string } | null;
+  costCenter?: { id: string; name: string; code: string } | null;
   headEmployee?: {
     id: string;
     employeeCode: string;
@@ -128,10 +203,31 @@ export interface DepartmentSummary {
   _count: {
     employees: number;
     designations: number;
+    subDepartments?: number;
+    teams?: number;
   };
 }
 
 export interface DepartmentDetail extends Omit<DepartmentSummary, "_count"> {
+  costCenter?: {
+    id: string;
+    name: string;
+    code: string;
+    annualBudget?: string | number | null;
+  } | null;
+  subDepartments?: Array<{
+    id: string;
+    name: string;
+    code: string;
+    isActive: boolean;
+  }>;
+  teams?: Array<{
+    id: string;
+    name: string;
+    code: string;
+    isActive: boolean;
+    _count: { members: number };
+  }>;
   employees: Array<{
     id: string;
     employeeCode: string;
@@ -149,6 +245,22 @@ export interface DepartmentDetail extends Omit<DepartmentSummary, "_count"> {
     level: number;
     isActive: boolean;
   }>;
+  fromTransfers?: Array<{
+    id: string;
+    effectiveDate: string;
+    reason: string;
+    status: string;
+    employee: { id: string; employeeCode: string; firstName: string; lastName: string };
+    toDepartment?: { id: string; name: string; code: string } | null;
+  }>;
+  toTransfers?: Array<{
+    id: string;
+    effectiveDate: string;
+    reason: string;
+    status: string;
+    employee: { id: string; employeeCode: string; firstName: string; lastName: string };
+    fromDepartment?: { id: string; name: string; code: string } | null;
+  }>;
 }
 
 export interface DesignationSummary {
@@ -156,9 +268,16 @@ export interface DesignationSummary {
   title: string;
   code: string;
   level: number;
+  employmentCategory?: EmploymentType | null;
   description?: string | null;
   isActive: boolean;
   department?: { id: string; name: string; code: string } | null;
+  reportingDesignation?: {
+    id: string;
+    title: string;
+    code: string;
+    level: number;
+  } | null;
   _count: {
     employees: number;
   };
@@ -393,6 +512,18 @@ export type NotificationType =
   | "LEAVE_CANCELLATION_REJECTED"
   | "LEAVE_BALANCE_ADJUSTED"
   | "LEAVE_UPCOMING"
+  | "PAYROLL_APPROVAL_REQUIRED"
+  | "PAYROLL_APPROVED"
+  | "PAYROLL_REJECTED"
+  | "PAYROLL_FINALIZED"
+  | "PAYSLIP_AVAILABLE"
+  | "ADVANCE_DECISION"
+  | "LOAN_DECISION"
+  | "PAYROLL_PAID"
+  | "ORG_TRANSFER_REQUESTED"
+  | "ORG_TRANSFER_APPROVED"
+  | "ORG_TRANSFER_REJECTED"
+  | "TEAM_ASSIGNED"
   | "GENERAL";
 
 export interface ShiftItem {
@@ -972,4 +1103,978 @@ export interface LeaveDashboardData {
   leaveTypeDistribution?: Array<{ name: string; days: number }>;
   departmentDistribution?: Array<{ name: string; days: number }>;
   monthlyTrends?: Array<{ month: string; days: number }>;
+}
+
+// =============================================================================
+// PHASE 5: PAYROLL & SALARY MANAGEMENT TYPES
+// =============================================================================
+
+export type SalaryComponentCategory =
+  | "EARNING"
+  | "DEDUCTION"
+  | "EMPLOYER_CONTRIBUTION";
+
+export type SalaryCalculationType =
+  | "FIXED"
+  | "PERCENTAGE_OF_BASIC"
+  | "PERCENTAGE_OF_GROSS"
+  | "PERCENTAGE_OF_CTC";
+
+export type PayrollCalculationMethod =
+  | "CALENDAR_DAYS"
+  | "FIXED_PAYABLE_DAYS"
+  | "WORKING_DAYS";
+
+export type StatutoryType = "PF" | "ESI" | "PROFESSIONAL_TAX" | "TDS";
+
+export type TaxRegime = "NEW_REGIME" | "OLD_REGIME";
+
+export type BonusType =
+  | "MONTHLY"
+  | "QUARTERLY"
+  | "ANNUAL"
+  | "PERFORMANCE"
+  | "FESTIVAL"
+  | "ONE_TIME"
+  | "RECURRING_ALLOWANCE";
+
+export type BonusStatus = "PENDING" | "APPROVED" | "REJECTED" | "PAID";
+
+export type AdvanceLoanStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "DISBURSED"
+  | "ACTIVE"
+  | "REJECTED"
+  | "CLOSED";
+
+export type PayrollStatus =
+  | "DRAFT"
+  | "PROCESSING"
+  | "CALCULATED"
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "REJECTED"
+  | "FINALIZED"
+  | "PAID";
+
+export type PaymentStatus = "PENDING" | "PROCESSING" | "PAID" | "FAILED";
+
+export interface SalaryComponentItem {
+  id: string;
+  companyId: string;
+  name: string;
+  code: string;
+  category: SalaryComponentCategory;
+  calculationType: SalaryCalculationType;
+  defaultValue: string | number;
+  isTaxable: boolean;
+  isStatutoryApplicable: boolean;
+  effectiveFrom: string;
+  isActive: boolean;
+  description?: string | null;
+}
+
+export interface SalaryStructureComponentItem {
+  id: string;
+  salaryStructureId: string;
+  salaryComponentId: string;
+  calculationType: SalaryCalculationType;
+  value: string | number;
+  sortOrder: number;
+  salaryComponent: SalaryComponentItem;
+}
+
+export interface SalaryStructureItem {
+  id: string;
+  companyId: string;
+  name: string;
+  code: string;
+  description?: string | null;
+  calculationMethod: PayrollCalculationMethod;
+  fixedPayableDays: number;
+  effectiveFrom: string;
+  isActive: boolean;
+  components: SalaryStructureComponentItem[];
+  _count?: { assignments: number };
+}
+
+export interface ComputedComponentLine {
+  salaryComponentId: string;
+  code: string;
+  name: string;
+  category: SalaryComponentCategory;
+  calculationType: SalaryCalculationType;
+  configuredValue: number;
+  monthlyAmount: number;
+  isTaxable: boolean;
+  isStatutoryApplicable: boolean;
+}
+
+export interface SalaryStructureBreakdown {
+  annualCtc: number;
+  monthlyCtc: number;
+  monthlyGross: number;
+  monthlyBasic: number;
+  monthlyHra: number;
+  monthlyEmployerContrib: number;
+  monthlyDeductionsEst: number;
+  monthlyNetEst: number;
+  lines: ComputedComponentLine[];
+}
+
+export interface EmployeeSalaryAssignmentItem {
+  id: string;
+  employeeId: string;
+  salaryStructureId: string;
+  annualCtc: string | number;
+  monthlyGross: string | number;
+  monthlyNetEst: string | number;
+  componentOverrides?: Record<string, number> | null;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  isActive: boolean;
+  remarks?: string | null;
+  employee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { id: string; name: string } | null;
+    designation?: { id: string; title: string } | null;
+  };
+  salaryStructure: SalaryStructureItem;
+}
+
+export interface SalaryRevisionItem {
+  id: string;
+  employeeId: string;
+  previousAnnualCtc: string | number;
+  newAnnualCtc: string | number;
+  revisionPercentage: string | number;
+  effectiveFrom: string;
+  reason?: string | null;
+  createdAt: string;
+}
+
+export interface EmployeePayrollProfileItem {
+  id: string;
+  employeeId: string;
+  bankAccountName?: string | null;
+  bankAccountNumberMasked?: string | null;
+  bankIfscCode?: string | null;
+  bankName?: string | null;
+  panNumber?: string | null;
+  uanNumber?: string | null;
+  pfMemberId?: string | null;
+  esiNumber?: string | null;
+  pfApplicable: boolean;
+  esiApplicable: boolean;
+  ptApplicable: boolean;
+  tdsApplicable: boolean;
+  workState?: string | null;
+  taxRegime: TaxRegime;
+}
+
+export interface EmployeeSalaryHistoryPayload {
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { name: string } | null;
+    designation?: { title: string } | null;
+  };
+  activeAssignment: EmployeeSalaryAssignmentItem | null;
+  activeBreakdown: SalaryStructureBreakdown | null;
+  assignments: EmployeeSalaryAssignmentItem[];
+  revisions: SalaryRevisionItem[];
+  payrollProfile: EmployeePayrollProfileItem | null;
+}
+
+export interface StatutoryConfigurationItem {
+  id: string;
+  statutoryType: StatutoryType;
+  name: string;
+  stateCode?: string | null;
+  financialYear?: string | null;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  version: number;
+  isActive: boolean;
+  rulesJson: Record<string, unknown>;
+}
+
+export interface TaxDeclarationItem {
+  id: string;
+  employeeId: string;
+  financialYear: string;
+  regime: TaxRegime;
+  declaredExemptions: string | number;
+  section80C: string | number;
+  section80D: string | number;
+  hraExemption: string | number;
+  otherExemptions: string | number;
+  isVerified: boolean;
+  remarks?: string | null;
+  employee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+
+export interface BonusItem {
+  id: string;
+  employeeId: string;
+  title: string;
+  bonusType: BonusType;
+  amount: string | number;
+  payMonth: string;
+  isRecurring: boolean;
+  status: BonusStatus;
+  remarks?: string | null;
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { name: string } | null;
+  };
+}
+
+export interface IncentiveItem {
+  id: string;
+  employeeId: string;
+  title: string;
+  amount: string | number;
+  payMonth: string;
+  status: BonusStatus;
+  remarks?: string | null;
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { name: string } | null;
+  };
+}
+
+export interface SalaryAdvanceItem {
+  id: string;
+  employeeId: string;
+  amount: string | number;
+  recoveredAmount: string | number;
+  outstandingBalance: string | number;
+  installments: number;
+  monthlyRecovery: string | number;
+  startMonth: string;
+  reason: string;
+  status: AdvanceLoanStatus;
+  decisionComment?: string | null;
+  createdAt: string;
+  employee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+
+export interface EmployeeLoanItem {
+  id: string;
+  employeeId: string;
+  loanType: string;
+  principalAmount: string | number;
+  interestRateAnnual: string | number;
+  totalPayable: string | number;
+  tenureMonths: number;
+  monthlyEmi: string | number;
+  recoveredAmount: string | number;
+  outstandingBalance: string | number;
+  startMonth: string;
+  reason: string;
+  status: AdvanceLoanStatus;
+  decisionComment?: string | null;
+  createdAt: string;
+  employee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+
+export interface LoanRepaymentItem {
+  id: string;
+  employeeId: string;
+  advanceId?: string | null;
+  loanId?: string | null;
+  repaymentMonth: string;
+  amount: string | number;
+  balanceBefore: string | number;
+  balanceAfter: string | number;
+  remarks?: string | null;
+  createdAt: string;
+}
+
+export interface PayrollPeriodItem {
+  id: string;
+  month: number;
+  year: number;
+  monthKey: string;
+  financialYear: string;
+  startDate: string;
+  endDate: string;
+  totalCalendarDays: number;
+  standardWorkingDays: number;
+  isLocked: boolean;
+  runs?: Array<{ id: string; runNumber: number; status: PayrollStatus }>;
+}
+
+export interface PayrollRunItem {
+  id: string;
+  payrollPeriodId: string;
+  runNumber: number;
+  monthKey: string;
+  financialYear: string;
+  isSupplementary: boolean;
+  status: PayrollStatus;
+  totalEmployees: number;
+  errorCount: number;
+  totalGross: string | number;
+  totalDeductions: string | number;
+  totalNet: string | number;
+  totalEmployerCost: string | number;
+  calculatedAt?: string | null;
+  submittedAt?: string | null;
+  approvedAt?: string | null;
+  finalizedAt?: string | null;
+  paidAt?: string | null;
+  remarks?: string | null;
+  payrollPeriod?: PayrollPeriodItem;
+  employeePayrolls?: EmployeePayrollItem[];
+  approvals?: Array<{
+    id: string;
+    action: string;
+    actorRole: SystemRole;
+    comment?: string | null;
+    createdAt: string;
+  }>;
+}
+
+export interface EmployeePayrollItem {
+  id: string;
+  payrollRunId: string;
+  employeeId: string;
+  monthKey: string;
+  calculationMethod: PayrollCalculationMethod;
+  calendarDays: number;
+  workingDays: number;
+  presentDays: string | number;
+  absentDays: string | number;
+  paidLeaveDays: string | number;
+  unpaidLeaveDays: string | number;
+  halfDays: string | number;
+  weeklyOffDays: number;
+  holidayDays: number;
+  payableDays: string | number;
+  approvedOvertimeHours: string | number;
+  basicSalary: string | number;
+  hraAmount: string | number;
+  allowancesTotal: string | number;
+  overtimeAmount: string | number;
+  bonusTotal: string | number;
+  totalEarnings: string | number;
+  grossSalary: string | number;
+  unpaidLeaveDeduction: string | number;
+  pfEmployee: string | number;
+  pfEmployer: string | number;
+  esiEmployee: string | number;
+  esiEmployer: string | number;
+  professionalTax: string | number;
+  tdsAmount: string | number;
+  loanRecovery: string | number;
+  advanceRecovery: string | number;
+  otherDeductions: string | number;
+  totalDeductions: string | number;
+  employerContributions: string | number;
+  netSalary: string | number;
+  ctcMonthly: string | number;
+  hasErrors: boolean;
+  errorMessages: string[];
+  warningMessages: string[];
+  status: PayrollStatus;
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { name: string } | null;
+    designation?: { title: string } | null;
+  };
+  earnings?: Array<{
+    id: string;
+    componentCode: string;
+    componentName: string;
+    amount: string | number;
+    isTaxable: boolean;
+  }>;
+  deductions?: Array<{
+    id: string;
+    componentCode: string;
+    componentName: string;
+    amount: string | number;
+    isStatutory: boolean;
+  }>;
+  payslip?: { id: string; payslipNumber: string } | null;
+}
+
+export interface PayslipSnapshotJson {
+  payslipNumber?: string;
+  monthKey?: string;
+  financialYear?: string;
+  company?: {
+    name?: string;
+    legalName?: string;
+    address?: string;
+  };
+  employee?: {
+    id?: string;
+    employeeCode?: string;
+    name?: string;
+    department?: string;
+    designation?: string;
+    joiningDate?: string;
+    bankName?: string | null;
+    bankAccountMasked?: string | null;
+    panNumber?: string | null;
+    uanNumber?: string | null;
+  };
+  attendance?: {
+    calendarDays?: number;
+    payableDays?: number;
+    presentDays?: number;
+    paidLeaveDays?: number;
+    unpaidLeaveDays?: number;
+    approvedOvertimeMinutes?: number;
+  };
+  earnings?: Array<{ code: string; name: string; amount: number }>;
+  deductions?: Array<{
+    code: string;
+    name: string;
+    amount: number;
+    isStatutory?: boolean;
+  }>;
+  totals?: {
+    basicSalary?: number;
+    hraAmount?: number;
+    allowancesTotal?: number;
+    bonusTotal?: number;
+    overtimeAmount?: number;
+    grossSalary?: number;
+    pfEmployee?: number;
+    esiEmployee?: number;
+    professionalTax?: number;
+    tdsAmount?: number;
+    totalDeductions?: number;
+    netSalary?: number;
+    netSalaryInWords?: string;
+  };
+}
+
+export interface PayslipItem {
+  id: string;
+  payslipNumber: string;
+  employeeId: string;
+  monthKey: string;
+  financialYear: string;
+  generatedAt: string;
+  snapshotJson: PayslipSnapshotJson;
+  employee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { name: string } | null;
+  };
+}
+
+export interface PayrollPaymentItem {
+  id: string;
+  payrollRunId: string;
+  employeePayrollId: string;
+  employeeId: string;
+  amount: string | number;
+  paymentMode: string;
+  status: PaymentStatus;
+  referenceNumber?: string | null;
+  paymentDate?: string | null;
+  remarks?: string | null;
+  payrollRun?: {
+    monthKey: string;
+    financialYear: string;
+  };
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    department?: { name: string } | null;
+    payrollProfile?: {
+      bankName?: string | null;
+      bankAccountNumber?: string | null;
+      bankIfscCode?: string | null;
+    } | null;
+  };
+}
+
+export interface PayrollReportData {
+  reportType: string;
+  columns: Array<{ key: string; header: string }>;
+  rows: Array<Record<string, string | number | null | undefined>>;
+}
+
+// =============================================================================
+// PHASE 6: DEPARTMENT, TEAM, ORG CHART & TRANSFER TYPES
+// =============================================================================
+
+export type TransferStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "APPLIED"
+  | "CANCELLED";
+
+export interface TeamItem {
+  id: string;
+  branchId?: string | null;
+  departmentId: string;
+  leaderEmployeeId?: string | null;
+  name: string;
+  code: string;
+  description?: string | null;
+  isActive: boolean;
+  branch?: { id: string; name: string; code: string } | null;
+  department: {
+    id: string;
+    name: string;
+    code: string;
+    headEmployeeId?: string | null;
+  };
+  leaderEmployee?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    workEmail: string;
+    designation?: { title: string } | null;
+  } | null;
+  _count: { members: number };
+}
+
+export interface TeamDetail extends TeamItem {
+  members: Array<{
+    id: string;
+    employeeId: string;
+    roleInTeam: string;
+    joinedAt: string;
+    leftAt?: string | null;
+    isActive: boolean;
+    employee: {
+      id: string;
+      employeeCode: string;
+      firstName: string;
+      lastName: string;
+      workEmail: string;
+      employmentStatus: EmploymentStatus;
+      designation?: { id: string; title: string } | null;
+    };
+  }>;
+  fromTransfers?: Array<{
+    id: string;
+    effectiveDate: string;
+    reason: string;
+    status: TransferStatus;
+    employee: { id: string; employeeCode: string; firstName: string; lastName: string };
+    toTeam?: { id: string; name: string; code: string } | null;
+  }>;
+  toTransfers?: Array<{
+    id: string;
+    effectiveDate: string;
+    reason: string;
+    status: TransferStatus;
+    employee: { id: string; employeeCode: string; firstName: string; lastName: string };
+    fromTeam?: { id: string; name: string; code: string } | null;
+  }>;
+}
+
+export interface EmployeeTransferItem {
+  id: string;
+  employeeId: string;
+  effectiveDate: string;
+  reason: string;
+  status: TransferStatus;
+  reviewComment?: string | null;
+  createdAt: string;
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+  };
+  fromBranch?: { id: string; name: string; code: string } | null;
+  toBranch?: { id: string; name: string; code: string } | null;
+  fromDepartment?: { id: string; name: string; code: string } | null;
+  toDepartment?: { id: string; name: string; code: string } | null;
+  fromTeam?: { id: string; name: string; code: string } | null;
+  toTeam?: { id: string; name: string; code: string } | null;
+  fromDesignation?: { id: string; title: string; code: string } | null;
+  toDesignation?: { id: string; title: string; code: string } | null;
+  fromManager?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+  } | null;
+  toManager?: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+  } | null;
+}
+
+export interface OrgChartData {
+  company: {
+    id: string;
+    name: string;
+    code: string;
+    city?: string | null;
+    country?: string | null;
+  };
+  branches: Array<{
+    id: string;
+    name: string;
+    code: string;
+    city?: string | null;
+    country?: string | null;
+    isHeadquarters: boolean;
+    managerEmployee?: {
+      id: string;
+      employeeCode: string;
+      firstName: string;
+      lastName: string;
+      designation?: { title: string } | null;
+    } | null;
+  }>;
+  departments: Array<{
+    id: string;
+    name: string;
+    code: string;
+    branchId?: string | null;
+    parentDepartmentId?: string | null;
+    headEmployee?: {
+      id: string;
+      employeeCode: string;
+      firstName: string;
+      lastName: string;
+      designation?: { title: string } | null;
+    } | null;
+  }>;
+  teams: Array<{
+    id: string;
+    name: string;
+    code: string;
+    branchId?: string | null;
+    departmentId: string;
+    leaderEmployee?: {
+      id: string;
+      employeeCode: string;
+      firstName: string;
+      lastName: string;
+      designation?: { title: string } | null;
+    } | null;
+  }>;
+  employees: Array<{
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    workEmail: string;
+    workLocation?: string | null;
+    employmentStatus: EmploymentStatus;
+    branchId?: string | null;
+    departmentId?: string | null;
+    designation?: { id: string; title: string; level: number } | null;
+    managers: Array<{
+      reportingType: ReportingType;
+      manager: {
+        id: string;
+        employeeCode: string;
+        firstName: string;
+        lastName: string;
+      };
+    }>;
+    teamMemberships: Array<{ teamId: string; roleInTeam: string }>;
+  }>;
+}
+
+export interface OrgDashboardData {
+  company: CompanyProfileItem;
+  summary: {
+    totalBranches: number;
+    totalDepartments: number;
+    totalTeams: number;
+    totalDesignations: number;
+    totalCostCenters: number;
+  };
+  branchDistribution: Array<{ name: string; code: string; employees: number }>;
+  departmentDistribution: Array<{ name: string; code: string; employees: number }>;
+  teamDistribution: Array<{ name: string; code: string; members: number }>;
+  recentTransfers: EmployeeTransferItem[];
+}
+
+export interface PayrollDashboardData {
+  currentMonthKey: string;
+  summary: {
+    eligibleEmployees: number;
+    totalGrossSalary: number;
+    totalDeductions: number;
+    totalNetSalary: number;
+    employeesWithErrors: number;
+    pendingProcessing: number;
+    pendingApproval: number;
+    approvedRuns: number;
+    finalizedRuns: number;
+  };
+  monthlyExpenseTrend: Array<{
+    monthKey: string;
+    gross: number;
+    net: number;
+    deductions: number;
+  }>;
+  departmentDistribution: Array<{
+    department: string;
+    netSalary: number;
+  }>;
+  recentRuns: PayrollRunItem[];
+}
+
+// =============================================================================
+// PHASE 7: PROJECT & TASK MANAGEMENT TYPES
+// =============================================================================
+
+export type ProjectStatus =
+  | "PLANNING"
+  | "NOT_STARTED"
+  | "IN_PROGRESS"
+  | "ON_HOLD"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type ProjectPriority = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+
+export type TaskStatus =
+  | "BACKLOG"
+  | "TO_DO"
+  | "IN_PROGRESS"
+  | "IN_REVIEW"
+  | "BLOCKED"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+
+export interface ProjectMemberItem {
+  id: string;
+  projectId: string;
+  employeeId: string;
+  role: string;
+  allocationPercentage: number;
+  startDate: string;
+  endDate?: string | null;
+  isActive: boolean;
+  removedAt?: string | null;
+  employee: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+    department?: { id: string; name: string } | null;
+    designation?: { id: string; title: string } | null;
+  };
+}
+
+export interface ProjectItem {
+  id: string;
+  companyId: string;
+  departmentId?: string | null;
+  managerId?: string | null;
+  code: string;
+  name: string;
+  description?: string | null;
+  objectives?: string | null;
+  deliverables?: string | null;
+  status: ProjectStatus;
+  priority: ProjectPriority;
+  startDate?: string | null;
+  endDate?: string | null;
+  budget?: string | number | null;
+  isActive: boolean;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  department?: { id: string; name: string; code: string } | null;
+  manager?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  } | null;
+  members?: ProjectMemberItem[];
+  tasks?: TaskItem[];
+  _count?: {
+    members: number;
+    tasks: number;
+  };
+}
+
+export interface TaskCommentItem {
+  id: string;
+  taskId: string;
+  authorId: string;
+  parentCommentId?: string | null;
+  content: string;
+  isEdited: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  };
+  replies?: TaskCommentItem[];
+}
+
+export interface TaskActivityItem {
+  id: string;
+  taskId: string;
+  action: string;
+  field?: string | null;
+  oldValue?: string | null;
+  newValue?: string | null;
+  summary: string;
+  createdAt: string;
+  actor?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    employeeCode: string;
+  } | null;
+}
+
+export interface TaskItem {
+  id: string;
+  companyId: string;
+  projectId: string;
+  parentTaskId?: string | null;
+  taskKey: string;
+  title: string;
+  description?: string | null;
+  category?: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  startDate?: string | null;
+  dueDate?: string | null;
+  completedAt?: string | null;
+  estimatedHours?: string | number | null;
+  actualHours: string | number;
+  createdAt: string;
+  updatedAt: string;
+  project?: { id: string; code: string; name: string; managerId?: string | null };
+  parentTask?: { id: string; taskKey: string; title: string } | null;
+  assignees?: Array<{
+    id: string;
+    employeeId: string;
+    employee: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      employeeCode: string;
+    };
+  }>;
+  subtasks?: TaskItem[];
+  dependencies?: Array<{
+    id: string;
+    type: string;
+    dependsOnTask: { id: string; taskKey: string; title: string; status: TaskStatus };
+  }>;
+  dependents?: Array<{
+    id: string;
+    type: string;
+    task: { id: string; taskKey: string; title: string; status: TaskStatus };
+  }>;
+  comments?: TaskCommentItem[];
+  activities?: TaskActivityItem[];
+  attachments?: Array<{
+    id: string;
+    fileName: string;
+    fileUrl: string;
+    mimeType?: string | null;
+    createdAt: string;
+  }>;
+  labels?: Array<{ id: string; name: string; color: string }>;
+  _count?: {
+    subtasks: number;
+    comments: number;
+    dependencies: number;
+  };
+}
+
+export interface ProjectDashboardData {
+  totalProjects: number;
+  activeProjects: number;
+  completedProjects: number;
+  totalTasks: number;
+  completedTasks: number;
+  overdueTasks: number;
+  totalEstimatedHours: number;
+  totalActualHours: number;
+  projectsByStatus: Record<string, number>;
+  tasksByStatus: Record<string, number>;
+}
+
+export interface ProjectAnalyticsData {
+  project: {
+    id: string;
+    code: string;
+    name: string;
+    status: ProjectStatus;
+    budget?: string | number | null;
+  };
+  activeMembers: number;
+  totalTasks: number;
+  completedTasks: number;
+  completionRate: number;
+  overdueTasks: number;
+  estimatedHours: number;
+  actualHours: number;
+  byStatus: Record<string, number>;
+  byPriority: Record<string, number>;
+}
+
+export interface EmployeeWorkloadItem {
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  department: string | null;
+  designation: string | null;
+  totalAllocationPercentage: number;
+  activeProjectCount: number;
+  activeTaskCount: number;
+  overdueTaskCount: number;
+  estimatedHours: number;
 }

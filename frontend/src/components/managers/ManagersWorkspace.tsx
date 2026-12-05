@@ -35,6 +35,7 @@ export function ManagersWorkspace() {
   );
   const [employees, setEmployees] = React.useState<EmployeeSummary[]>([]);
   const [filterManagerId, setFilterManagerId] = React.useState("");
+  const [includeHistory, setIncludeHistory] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
@@ -65,7 +66,7 @@ export function ManagersWorkspace() {
     async function run() {
       try {
         const [assignRes, empRes] = await Promise.all([
-          fetchManagerTeam(filterManagerId || undefined),
+          fetchManagerTeam(filterManagerId || undefined, includeHistory),
           fetchEmployees({ pageSize: 100, isActive: true }),
         ]);
         if (cancelled) return;
@@ -85,7 +86,7 @@ export function ManagersWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [filterManagerId, reloadKey]);
+  }, [filterManagerId, includeHistory, reloadKey]);
 
   async function onSubmit(values: AssignFormValues) {
     const res = await assignManager(values);
@@ -177,16 +178,19 @@ export function ManagersWorkspace() {
       key: "actions",
       header: "Actions",
       className: "text-right",
-      cell: (item) => (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => void handleRemoveAssignment(item)}
-        >
-          Unassign
-        </Button>
-      ),
+      cell: (item) =>
+        item.isActive ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void handleRemoveAssignment(item)}
+          >
+            Unassign
+          </Button>
+        ) : (
+          <Badge variant="secondary">Historical</Badge>
+        ),
     },
   ];
 
@@ -226,6 +230,18 @@ export function ManagersWorkspace() {
             </option>
           ))}
         </select>
+        <label className="flex items-center gap-1.5 text-xs text-foreground">
+          <input
+            type="checkbox"
+            className="h-4 w-4 rounded border-input accent-primary"
+            checked={includeHistory}
+            onChange={(e) => {
+              setIncludeHistory(e.target.checked);
+              setIsLoading(true);
+            }}
+          />
+          Include Historical Assignments
+        </label>
       </FilterBar>
 
       {error ? (

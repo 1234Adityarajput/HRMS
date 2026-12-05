@@ -119,6 +119,8 @@ export async function createDepartment(
       branchId: input.branchId ?? null,
       parentDepartmentId: input.parentDepartmentId ?? null,
       headEmployeeId: input.headEmployeeId ?? null,
+      costCenterId: input.costCenterId ?? null,
+      annualBudget: input.annualBudget ?? null,
     },
   });
 
@@ -155,6 +157,24 @@ export async function updateDepartment(
     throw new BadRequestError("A department cannot be its own parent.");
   }
 
+  if (input.parentDepartmentId) {
+    const allDepts = await prisma.department.findMany({
+      where: { companyId: existing.companyId },
+      select: { id: true, parentDepartmentId: true },
+    });
+    const parentMap = new Map(allDepts.map((d) => [d.id, d.parentDepartmentId]));
+    let cursor: string | null | undefined = input.parentDepartmentId;
+    const seen = new Set<string>();
+    while (cursor) {
+      if (cursor === departmentId) {
+        throw new ConflictError("Circular sub-department hierarchy detected.");
+      }
+      if (seen.has(cursor)) break;
+      seen.add(cursor);
+      cursor = parentMap.get(cursor);
+    }
+  }
+
   const duplicate = await prisma.department.findFirst({
     where: {
       companyId: existing.companyId,
@@ -176,6 +196,8 @@ export async function updateDepartment(
       branchId: input.branchId ?? null,
       parentDepartmentId: input.parentDepartmentId ?? null,
       headEmployeeId: input.headEmployeeId ?? null,
+      costCenterId: input.costCenterId ?? null,
+      annualBudget: input.annualBudget ?? null,
     },
   });
 

@@ -4,9 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeftRight,
   BarChart3,
   Briefcase,
   Building2,
+  Calculator,
   CalendarCheck,
   CalendarDays,
   CalendarOff,
@@ -18,9 +20,11 @@ import {
   FileText,
   FolderKanban,
   GitFork,
+  Landmark,
   Laptop,
   LayoutDashboard,
   Megaphone,
+  Network,
   Receipt,
   ScrollText,
   Settings,
@@ -70,11 +74,15 @@ const ICON_MAP: Record<string, LucideIcon> = {
   FileText,
   Megaphone,
   CalendarDays,
+  ArrowLeftRight,
   BarChart3,
   Settings,
   CalendarCheck,
   CheckSquare,
   UserCircle,
+  Calculator,
+  Landmark,
+  Network,
 };
 
 function NavIcon({ name }: { name: string }) {

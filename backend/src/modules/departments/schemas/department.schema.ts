@@ -27,6 +27,8 @@ export const createDepartmentSchema = z.object({
   branchId: uuidSchema.optional().nullable(),
   parentDepartmentId: uuidSchema.optional().nullable(),
   headEmployeeId: uuidSchema.optional().nullable(),
+  costCenterId: uuidSchema.optional().nullable(),
+  annualBudget: z.coerce.number().min(0).max(1_000_000_000).optional().nullable(),
 });
 
 export const updateDepartmentSchema = createDepartmentSchema;

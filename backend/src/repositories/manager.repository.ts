@@ -12,11 +12,14 @@ export async function listAllActiveReportingEdges() {
   });
 }
 
-export async function listManagerAssignments(managerEmployeeId?: string) {
+export async function listManagerAssignments(
+  managerEmployeeId?: string,
+  includeHistory = false
+) {
   return prisma.reportingManager.findMany({
     where: {
       ...(managerEmployeeId ? { managerId: managerEmployeeId } : {}),
-      isActive: true,
+      ...(includeHistory ? {} : { isActive: true }),
     },
     orderBy: { createdAt: "desc" },
     select: {

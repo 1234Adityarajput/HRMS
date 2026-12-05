@@ -13,14 +13,24 @@ import type {
   AttendanceSummary,
   AttendanceTodayData,
   AuditLogItem,
+  BonusItem,
+  BranchDetail,
   BranchItem,
+  CompanyProfileItem,
+  CostCenterItem,
   DepartmentDetail,
   DepartmentSummary,
   DesignationDetail,
   DesignationSummary,
   EmployeeDetail,
+  EmployeeLoanItem,
+  EmployeePayrollItem,
+  EmployeeSalaryAssignmentItem,
+  EmployeeSalaryHistoryPayload,
   EmployeeSummary,
+  EmployeeTransferItem,
   HolidayItem,
+  IncentiveItem,
   LeaveApplicationItem,
   LeaveBalanceItem,
   LeaveBalanceTransactionItem,
@@ -30,17 +40,33 @@ import type {
   LeavePolicyItem,
   LeavePreviewData,
   LeaveTypeItem,
+  LoanRepaymentItem,
   ManagerAssignmentItem,
   NotificationsPayload,
+  OrgChartData,
+  OrgDashboardData,
   OvertimeRequestItem,
   OvertimeSummary,
+  PayrollDashboardData,
+  PayrollPaymentItem,
+  PayrollPeriodItem,
+  PayrollReportData,
+  PayrollRunItem,
+  PayslipItem,
   PermissionItem,
   RegularizationItem,
   RoleDashboardData,
   RoleWithPermissions,
+  SalaryAdvanceItem,
+  SalaryComponentItem,
+  SalaryStructureItem,
   ShiftAssignmentItem,
   ShiftItem,
   ShiftType,
+  StatutoryConfigurationItem,
+  TaxDeclarationItem,
+  TeamDetail,
+  TeamItem,
 } from "@/types/hrms";
 
 function toQueryString(params: Record<string, string | number | boolean | undefined>) {
@@ -241,9 +267,12 @@ export async function updateDesignationStatus(id: string, isActive: boolean) {
 }
 
 // Manager Assignments
-export async function fetchManagerTeam(managerId?: string) {
+export async function fetchManagerTeam(
+  managerId?: string,
+  includeHistory?: boolean
+) {
   return apiRequest<ManagerAssignmentItem[]>(
-    `/api/managers/team${toQueryString({ managerId })}`,
+    `/api/managers/team${toQueryString({ managerId, includeHistory })}`,
     { method: "GET" }
   );
 }
@@ -1019,5 +1048,735 @@ export async function downloadLeaveReport(params: {
   return apiDownload(
     `/api/leaves/reports${qs}`,
     `hrms-leave-${params.reportType}-report.${params.format}`
+  );
+}
+
+// =============================================================================
+// PHASE 5: PAYROLL & SALARY SERVICES
+// =============================================================================
+
+export async function fetchPayrollDashboard(params?: {
+  monthKey?: string;
+  financialYear?: string;
+  departmentId?: string;
+  status?: string;
+}) {
+  return apiRequest<PayrollDashboardData>(
+    `/api/payroll/dashboard${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchSalaryComponents() {
+  return apiRequest<SalaryComponentItem[]>("/api/payroll/components", {
+    method: "GET",
+  });
+}
+
+export async function seedStandardSalaryComponents() {
+  return apiRequest<{ createdCount: number }>("/api/payroll/components/seed", {
+    method: "POST",
+    body: {},
+  });
+}
+
+export async function createSalaryComponent(body: Record<string, unknown>) {
+  return apiRequest<SalaryComponentItem>("/api/payroll/components", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateSalaryComponent(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<SalaryComponentItem>(`/api/payroll/components/${id}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchSalaryStructures() {
+  return apiRequest<SalaryStructureItem[]>("/api/payroll/structures", {
+    method: "GET",
+  });
+}
+
+export async function createSalaryStructure(body: Record<string, unknown>) {
+  return apiRequest<SalaryStructureItem>("/api/payroll/structures", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateSalaryStructure(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<SalaryStructureItem>(`/api/payroll/structures/${id}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchAdminEmployeeSalaries() {
+  return apiRequest<EmployeeSalaryAssignmentItem[]>("/api/payroll/salaries", {
+    method: "GET",
+  });
+}
+
+export async function assignEmployeeSalary(body: Record<string, unknown>) {
+  return apiRequest<EmployeeSalaryAssignmentItem>(
+    "/api/payroll/salaries/assign",
+    { method: "POST", body }
+  );
+}
+
+export async function reviseEmployeeSalary(body: Record<string, unknown>) {
+  return apiRequest<unknown>("/api/payroll/salaries/revise", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchEmployeeSalaryHistory(employeeId?: string) {
+  return apiRequest<EmployeeSalaryHistoryPayload>(
+    `/api/payroll/salaries/employee${toQueryString({ employeeId })}`,
+    { method: "GET" }
+  );
+}
+
+export async function updateEmployeePayrollProfile(
+  employeeId: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<unknown>(`/api/payroll/salaries/profile/${employeeId}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchStatutoryConfigurations() {
+  return apiRequest<StatutoryConfigurationItem[]>("/api/payroll/statutory", {
+    method: "GET",
+  });
+}
+
+export async function saveStatutoryConfiguration(body: Record<string, unknown>) {
+  return apiRequest<StatutoryConfigurationItem>("/api/payroll/statutory", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchTaxDeclarations(params?: {
+  employeeId?: string;
+  financialYear?: string;
+}) {
+  return apiRequest<TaxDeclarationItem[]>(
+    `/api/payroll/tax-declarations${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function upsertTaxDeclaration(body: Record<string, unknown>) {
+  return apiRequest<TaxDeclarationItem>("/api/payroll/tax-declarations", {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchBonuses(payMonth?: string) {
+  return apiRequest<BonusItem[]>(
+    `/api/payroll/bonuses${toQueryString({ payMonth })}`,
+    { method: "GET" }
+  );
+}
+
+export async function createBonus(body: Record<string, unknown>) {
+  return apiRequest<BonusItem>("/api/payroll/bonuses", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function decideBonus(
+  id: string,
+  body: { decision: "approve" | "reject"; remarks?: string }
+) {
+  return apiRequest<BonusItem>(`/api/payroll/bonuses/${id}/decision`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchIncentives() {
+  return apiRequest<IncentiveItem[]>("/api/payroll/incentives", {
+    method: "GET",
+  });
+}
+
+export async function createIncentive(body: Record<string, unknown>) {
+  return apiRequest<IncentiveItem>("/api/payroll/incentives", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function decideIncentive(
+  id: string,
+  body: { decision: "approve" | "reject"; remarks?: string }
+) {
+  return apiRequest<IncentiveItem>(`/api/payroll/incentives/${id}/decision`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchAdvancesAndLoans(employeeId?: string) {
+  return apiRequest<{
+    advances: SalaryAdvanceItem[];
+    loans: EmployeeLoanItem[];
+    repayments: LoanRepaymentItem[];
+  }>(`/api/payroll/advances${toQueryString({ employeeId })}`, {
+    method: "GET",
+  });
+}
+
+export async function requestSalaryAdvance(body: Record<string, unknown>) {
+  return apiRequest<SalaryAdvanceItem>("/api/payroll/advances", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function decideSalaryAdvance(
+  id: string,
+  body: { decision: "approve" | "reject" | "disburse" | "close"; comment?: string }
+) {
+  return apiRequest<SalaryAdvanceItem>(`/api/payroll/advances/${id}/decision`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function requestEmployeeLoan(body: Record<string, unknown>) {
+  return apiRequest<EmployeeLoanItem>("/api/payroll/loans", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function decideEmployeeLoan(
+  id: string,
+  body: { decision: "approve" | "reject" | "disburse" | "close"; comment?: string }
+) {
+  return apiRequest<EmployeeLoanItem>(`/api/payroll/loans/${id}/decision`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchPayrollPeriods() {
+  return apiRequest<PayrollPeriodItem[]>("/api/payroll/periods", {
+    method: "GET",
+  });
+}
+
+export async function createPayrollPeriod(body: Record<string, unknown>) {
+  return apiRequest<PayrollPeriodItem>("/api/payroll/periods", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchPayrollRuns() {
+  return apiRequest<PayrollRunItem[]>("/api/payroll/runs", { method: "GET" });
+}
+
+export async function calculatePayrollRun(body: Record<string, unknown>) {
+  return apiRequest<PayrollRunItem>("/api/payroll/runs/calculate", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchPayrollRunDetail(runId: string) {
+  return apiRequest<PayrollRunItem>(`/api/payroll/runs/${runId}`, {
+    method: "GET",
+  });
+}
+
+export async function fetchEmployeePayrollDetail(id: string) {
+  return apiRequest<EmployeePayrollItem>(`/api/payroll/employee-payroll/${id}`, {
+    method: "GET",
+  });
+}
+
+export async function submitPayrollRun(runId: string, remarks?: string) {
+  return apiRequest<PayrollRunItem>(`/api/payroll/runs/${runId}/submit`, {
+    method: "POST",
+    body: { remarks },
+  });
+}
+
+export async function approvePayrollRun(runId: string, remarks?: string) {
+  return apiRequest<PayrollRunItem>(`/api/payroll/runs/${runId}/approve`, {
+    method: "POST",
+    body: { remarks },
+  });
+}
+
+export async function rejectPayrollRun(runId: string, remarks?: string) {
+  return apiRequest<PayrollRunItem>(`/api/payroll/runs/${runId}/reject`, {
+    method: "POST",
+    body: { remarks },
+  });
+}
+
+export async function finalizePayrollRun(runId: string, remarks?: string) {
+  return apiRequest<PayrollRunItem>(`/api/payroll/runs/${runId}/finalize`, {
+    method: "POST",
+    body: { remarks },
+  });
+}
+
+export async function fetchPayslips(employeeId?: string) {
+  return apiRequest<PayslipItem[]>(
+    `/api/payroll/payslips${toQueryString({ employeeId })}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchPayslipDetail(id: string) {
+  return apiRequest<PayslipItem>(`/api/payroll/payslips/${id}`, {
+    method: "GET",
+  });
+}
+
+export async function downloadPayslipPdf(id: string, payslipNumber?: string) {
+  return apiDownload(
+    `/api/payroll/payslips/${id}/pdf`,
+    `${payslipNumber ?? id}.pdf`
+  );
+}
+
+export async function fetchPayrollPayments(payrollRunId?: string) {
+  return apiRequest<PayrollPaymentItem[]>(
+    `/api/payroll/payments${toQueryString({ payrollRunId })}`,
+    { method: "GET" }
+  );
+}
+
+export async function updatePayrollPaymentStatus(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<PayrollPaymentItem>(`/api/payroll/payments/${id}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function downloadBankTransferSheet(
+  payrollRunId: string,
+  format: "csv" | "xlsx"
+) {
+  return apiDownload(
+    `/api/payroll/payments/export${toQueryString({ payrollRunId, format })}`,
+    `bank-transfer-${payrollRunId}.${format}`
+  );
+}
+
+export async function fetchPayrollReport(params: {
+  reportType: string;
+  monthKey?: string;
+  financialYear?: string;
+  departmentId?: string;
+  employeeId?: string;
+}) {
+  return apiRequest<PayrollReportData>(
+    `/api/payroll/reports${toQueryString({ ...params, format: "json" })}`,
+    { method: "GET" }
+  );
+}
+
+export async function downloadPayrollReport(params: {
+  reportType: string;
+  monthKey?: string;
+  financialYear?: string;
+  departmentId?: string;
+  employeeId?: string;
+  format: "xlsx" | "pdf" | "csv";
+}) {
+  const qs = toQueryString(params);
+  return apiDownload(
+    `/api/payroll/reports${qs}`,
+    `hrms-payroll-${params.reportType}-report.${params.format}`
+  );
+}
+
+// =============================================================================
+// PHASE 6: DEPARTMENT, BRANCH, TEAM, ORG CHART & TRANSFER SERVICES
+// =============================================================================
+
+export async function fetchCompanyProfile() {
+  return apiRequest<CompanyProfileItem>("/api/company", { method: "GET" });
+}
+
+export async function updateCompanyProfile(body: Record<string, unknown>) {
+  return apiRequest<CompanyProfileItem>("/api/company", {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchBranchesFull(params?: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  isActive?: boolean;
+}) {
+  return apiRequest<BranchItem[]>(
+    `/api/branches${toQueryString({ ...(params ?? {}), full: true })}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchBranchDetail(id: string) {
+  return apiRequest<BranchDetail>(`/api/branches/${id}`, { method: "GET" });
+}
+
+export async function createBranch(body: Record<string, unknown>) {
+  return apiRequest<BranchItem>("/api/branches", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateBranch(id: string, body: Record<string, unknown>) {
+  return apiRequest<BranchItem>(`/api/branches/${id}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function updateBranchStatus(id: string, isActive: boolean) {
+  return apiRequest<BranchItem>(`/api/branches/${id}/status`, {
+    method: "PATCH",
+    body: { isActive },
+  });
+}
+
+export async function fetchCostCenters() {
+  return apiRequest<CostCenterItem[]>("/api/org/cost-centers", {
+    method: "GET",
+  });
+}
+
+export async function createCostCenter(body: Record<string, unknown>) {
+  return apiRequest<CostCenterItem>("/api/org/cost-centers", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateCostCenter(
+  id: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<CostCenterItem>(`/api/org/cost-centers/${id}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function fetchTeams(params?: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  departmentId?: string;
+  branchId?: string;
+  isActive?: boolean;
+}) {
+  return apiRequest<TeamItem[]>(
+    `/api/org/teams${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchTeamDetail(id: string) {
+  return apiRequest<TeamDetail>(`/api/org/teams/${id}`, { method: "GET" });
+}
+
+export async function createTeam(body: Record<string, unknown>) {
+  return apiRequest<TeamItem>("/api/org/teams", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateTeam(id: string, body: Record<string, unknown>) {
+  return apiRequest<TeamItem>(`/api/org/teams/${id}`, {
+    method: "PUT",
+    body,
+  });
+}
+
+export async function updateTeamStatus(id: string, isActive: boolean) {
+  return apiRequest<TeamItem>(`/api/org/teams/${id}/status`, {
+    method: "PATCH",
+    body: { isActive },
+  });
+}
+
+export async function addTeamMember(
+  teamId: string,
+  body: { employeeId: string; roleInTeam?: string }
+) {
+  return apiRequest<unknown>(`/api/org/teams/${teamId}/members`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function removeTeamMember(teamId: string, employeeId: string) {
+  return apiRequest<unknown>(
+    `/api/org/teams/${teamId}/members${toQueryString({ employeeId })}`,
+    { method: "DELETE" }
+  );
+}
+
+export async function fetchEmployeeTransfers(params?: {
+  page?: number;
+  pageSize?: number;
+  employeeId?: string;
+  departmentId?: string;
+  branchId?: string;
+  status?: string;
+}) {
+  return apiRequest<EmployeeTransferItem[]>(
+    `/api/org/transfers${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function createEmployeeTransfer(body: Record<string, unknown>) {
+  return apiRequest<EmployeeTransferItem>("/api/org/transfers", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function reviewEmployeeTransfer(
+  id: string,
+  body: { decision: "approve" | "reject"; comment?: string }
+) {
+  return apiRequest<EmployeeTransferItem>(`/api/org/transfers/${id}/review`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchOrgChart(params?: {
+  branchId?: string;
+  departmentId?: string;
+  search?: string;
+}) {
+  return apiRequest<OrgChartData>(
+    `/api/org/chart${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchOrgDashboard() {
+  return apiRequest<OrgDashboardData>("/api/org/dashboard", { method: "GET" });
+}
+
+export async function fetchOrgReport(params: {
+  reportType: string;
+  branchId?: string;
+  departmentId?: string;
+}) {
+  return apiRequest<PayrollReportData>(
+    `/api/org/reports${toQueryString({ ...params, format: "json" })}`,
+    { method: "GET" }
+  );
+}
+
+export async function downloadOrgReport(params: {
+  reportType: string;
+  branchId?: string;
+  departmentId?: string;
+  format: "xlsx" | "pdf" | "csv";
+}) {
+  const qs = toQueryString(params);
+  return apiDownload(
+    `/api/org/reports${qs}`,
+    `hrms-org-${params.reportType}-report.${params.format}`
+  );
+}
+
+// =============================================================================
+// PHASE 7: PROJECT & TASK MANAGEMENT
+// =============================================================================
+
+import type {
+  EmployeeWorkloadItem,
+  ProjectAnalyticsData,
+  ProjectDashboardData,
+  ProjectItem,
+  ProjectMemberItem,
+  TaskCommentItem,
+  TaskItem,
+} from "@/types/hrms";
+
+export async function fetchProjectDashboard() {
+  return apiRequest<ProjectDashboardData>("/api/projects/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchProjects(params?: {
+  status?: string;
+  priority?: string;
+  departmentId?: string;
+  search?: string;
+  includeArchived?: boolean;
+}) {
+  return apiRequest<ProjectItem[]>(
+    `/api/projects${toQueryString(params ?? {})}`,
+    { method: "GET" }
+  );
+}
+
+export async function fetchProjectById(id: string) {
+  return apiRequest<ProjectItem>(`/api/projects/${id}`, { method: "GET" });
+}
+
+export async function createProject(body: Record<string, unknown>) {
+  return apiRequest<ProjectItem>("/api/projects", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateProject(id: string, body: Record<string, unknown>) {
+  return apiRequest<ProjectItem>(`/api/projects/${id}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function assignProjectMember(
+  projectId: string,
+  body: Record<string, unknown>
+) {
+  return apiRequest<ProjectMemberItem>(`/api/projects/${projectId}/members`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function removeProjectMember(projectId: string, memberId: string) {
+  return apiRequest<{ id: string }>(
+    `/api/projects/${projectId}/members/${memberId}`,
+    { method: "DELETE" }
+  );
+}
+
+export async function fetchProjectAnalytics(projectId: string) {
+  return apiRequest<ProjectAnalyticsData>(`/api/projects/${projectId}/analytics`, {
+    method: "GET",
+  });
+}
+
+export async function fetchTasks(params?: {
+  projectId?: string;
+  status?: string;
+  priority?: string;
+  assigneeId?: string;
+  myTasks?: boolean;
+  overdue?: boolean;
+  search?: string;
+  includeSubtasks?: boolean;
+}) {
+  return apiRequest<TaskItem[]>(`/api/tasks${toQueryString(params ?? {})}`, {
+    method: "GET",
+  });
+}
+
+export async function fetchTaskById(id: string) {
+  return apiRequest<TaskItem>(`/api/tasks/${id}`, { method: "GET" });
+}
+
+export async function createTask(body: Record<string, unknown>) {
+  return apiRequest<TaskItem>("/api/tasks", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateTask(id: string, body: Record<string, unknown>) {
+  return apiRequest<TaskItem>(`/api/tasks/${id}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function deleteTask(id: string) {
+  return apiRequest<{ id: string }>(`/api/tasks/${id}`, { method: "DELETE" });
+}
+
+export async function addTaskDependency(
+  taskId: string,
+  body: { dependsOnTaskId: string; type?: "BLOCKS" | "BLOCKED_BY" }
+) {
+  return apiRequest<unknown>(`/api/tasks/${taskId}/dependencies`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function removeTaskDependency(taskId: string, dependencyId: string) {
+  return apiRequest<{ id: string }>(
+    `/api/tasks/${taskId}/dependencies/${dependencyId}`,
+    { method: "DELETE" }
+  );
+}
+
+export async function addTaskComment(
+  taskId: string,
+  body: { content: string; parentCommentId?: string | null }
+) {
+  return apiRequest<TaskCommentItem>(`/api/tasks/${taskId}/comments`, {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateTaskComment(
+  taskId: string,
+  commentId: string,
+  content: string
+) {
+  return apiRequest<TaskCommentItem>(
+    `/api/tasks/${taskId}/comments/${commentId}`,
+    { method: "PATCH", body: { content } }
+  );
+}
+
+export async function deleteTaskComment(taskId: string, commentId: string) {
+  return apiRequest<{ id: string }>(
+    `/api/tasks/${taskId}/comments/${commentId}`,
+    { method: "DELETE" }
+  );
+}
+
+export async function fetchEmployeeWorkload(departmentId?: string) {
+  return apiRequest<EmployeeWorkloadItem[]>(
+    `/api/workload${toQueryString({ departmentId })}`,
+    { method: "GET" }
   );
 }

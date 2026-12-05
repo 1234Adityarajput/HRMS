@@ -18,11 +18,13 @@ export async function queryDesignations(params: {
         title: true,
         code: true,
         level: true,
+        employmentCategory: true,
         description: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
         department: { select: { id: true, name: true, code: true } },
+        reportingDesignation: { select: { id: true, title: true, code: true, level: true } },
         _count: {
           select: {
             employees: { where: { isActive: true } },
@@ -43,11 +45,13 @@ export async function findDesignationById(id: string) {
       title: true,
       code: true,
       level: true,
+      employmentCategory: true,
       description: true,
       isActive: true,
       createdAt: true,
       updatedAt: true,
       department: { select: { id: true, name: true, code: true } },
+      reportingDesignation: { select: { id: true, title: true, code: true, level: true } },
       employees: {
         orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
         select: {

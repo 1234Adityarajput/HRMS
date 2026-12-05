@@ -15,6 +15,8 @@
   - `ADMIN`: Full organizational, employee, role, and audit access.
   - `MANAGER`: Strictly scoped to `ReportingManager` assigned subordinates (`isEmployeeAssignedToManager`); `403 Forbidden` on unassigned employees and admin endpoints.
   - `EMPLOYEE`: Strictly scoped to own profile (`GET/PATCH /api/employees/me` or own ID); `403 Forbidden` on employee lists, other profiles, and admin endpoints.
+  - **Payroll Confidentiality Isolation:** `MANAGER` is denied `PAYROLL_SALARY_READ`, `PAYROLL_SALARY_MANAGE`, `PAYROLL_PROCESS`, `PAYROLL_FINALIZE`, company salary structures, and other employees' payslips (`403 Forbidden`). `EMPLOYEE` and `MANAGER` can access only their own compensation, tax declarations, advances/loans, and PDF payslips (`bankAccountNumber` is always masked to last 4 digits outside admin bank transfer exports).
+  - **Organization Hierarchy & Team Scoping:** `MANAGER` team mutations (`PUT/POST/DELETE /api/org/teams/[id]*`) are strictly enforced to teams where the actor is the assigned `leaderEmployeeId` or parent department head (`403` on out-of-scope teams). `EMPLOYEE` organizational views (`GET /api/org/chart`, `/api/org/teams`) redact salary/payroll fields and scope employees to permitted branch/department peers.
 
 ## 4. Audit Logging & Storage
 - All authentication events (`LOGIN_SUCCESS`, `LOGIN_FAILURE`, `LOGOUT`), HR mutations, manager assignments, and RBAC permission updates are recorded in `AuditLog` without logging passwords or tokens.

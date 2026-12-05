@@ -122,7 +122,10 @@ export const departmentFormSchema = z.object({
     .regex(/^[A-Z0-9_-]+$/, "Use uppercase letters, numbers, - or _"),
   description: z.string().trim().max(1000).optional(),
   branchId: z.string().optional(),
+  parentDepartmentId: z.string().optional(),
   headEmployeeId: z.string().optional(),
+  costCenterId: z.string().optional(),
+  annualBudget: z.string().optional(),
 });
 
 export const designationFormSchema = z.object({
@@ -135,6 +138,8 @@ export const designationFormSchema = z.object({
     .max(32)
     .regex(/^[A-Z0-9_-]+$/, "Use uppercase letters, numbers, - or _"),
   departmentId: z.string().optional(),
+  reportingDesignationId: z.string().optional(),
+  employmentCategory: z.string().optional(),
   level: z.coerce.number().int().min(1).max(20),
   description: z.string().trim().max(1000).optional(),
 });
@@ -318,4 +323,90 @@ export const manualBalanceAdjustFormSchema = z.object({
   ]),
   daysDelta: z.coerce.number().refine((v) => v !== 0, "Days adjustment must be non-zero"),
   reason: z.string().trim().min(5, "Reason is mandatory").max(500),
+});
+
+// =============================================================================
+// PHASE 5: PAYROLL & SALARY VALIDATORS
+// =============================================================================
+
+export const salaryComponentFormSchema = z.object({
+  name: z.string().trim().min(2, "Component name is required").max(120),
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(2, "Code is required")
+    .max(32)
+    .regex(/^[A-Z0-9_-]+$/, "Use uppercase letters, numbers, - or _"),
+  category: z.enum(["EARNING", "DEDUCTION", "EMPLOYER_CONTRIBUTION"]),
+  calculationType: z.enum([
+    "FIXED",
+    "PERCENTAGE_OF_BASIC",
+    "PERCENTAGE_OF_GROSS",
+    "PERCENTAGE_OF_CTC",
+  ]),
+  defaultValue: z.coerce.number().min(0).max(10_000_000),
+  isTaxable: z.boolean(),
+  isStatutoryApplicable: z.boolean(),
+  description: z.string().trim().max(500).optional(),
+});
+
+export const assignSalaryFormSchema = z.object({
+  employeeId: z.string().uuid("Select an employee"),
+  salaryStructureId: z.string().uuid("Select a salary structure"),
+  annualCtc: z.coerce.number().min(0).max(100_000_000),
+  effectiveFrom: z.string().min(1, "Effective date is required"),
+  remarks: z.string().trim().max(500).optional(),
+});
+
+export const reviseSalaryFormSchema = z.object({
+  employeeId: z.string().uuid("Select an employee"),
+  salaryStructureId: z.string().uuid("Select a salary structure"),
+  newAnnualCtc: z.coerce.number().min(0).max(100_000_000),
+  effectiveFrom: z.string().min(1, "Effective date is required"),
+  reason: z.string().trim().min(3, "Revision reason is required").max(500),
+});
+
+export const bonusFormSchema = z.object({
+  employeeId: z.string().uuid("Select an employee"),
+  title: z.string().trim().min(2, "Bonus title is required").max(150),
+  bonusType: z.enum([
+    "MONTHLY",
+    "QUARTERLY",
+    "ANNUAL",
+    "PERFORMANCE",
+    "FESTIVAL",
+    "ONE_TIME",
+    "RECURRING_ALLOWANCE",
+  ]),
+  amount: z.coerce.number().positive("Amount must be greater than 0"),
+  payMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM format"),
+  isRecurring: z.boolean(),
+  reason: z.string().trim().max(500).optional(),
+});
+
+export const salaryAdvanceFormSchema = z.object({
+  amount: z.coerce.number().positive("Amount must be greater than 0"),
+  installments: z.coerce.number().int().min(1).max(24),
+  startMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM format"),
+  reason: z.string().trim().min(5, "Reason must be at least 5 characters").max(500),
+});
+
+export const employeeLoanFormSchema = z.object({
+  loanType: z.string().trim().min(2, "Loan type is required").max(80),
+  principalAmount: z.coerce.number().positive("Principal must be positive"),
+  interestRateAnnual: z.coerce.number().min(0).max(36),
+  tenureMonths: z.coerce.number().int().min(1).max(120),
+  startMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM format"),
+  reason: z.string().trim().min(5, "Reason must be at least 5 characters").max(500),
+});
+
+export const taxDeclarationFormSchema = z.object({
+  financialYear: z.string().regex(/^\d{4}-(\d{2}|\d{4})$/, "Use YYYY-YY format (e.g. 2026-27)"),
+  regime: z.enum(["NEW_REGIME", "OLD_REGIME"]),
+  section80C: z.coerce.number().min(0).max(150000),
+  section80D: z.coerce.number().min(0).max(100000),
+  hraExemption: z.coerce.number().min(0).max(2000000),
+  otherExemptions: z.coerce.number().min(0).max(2000000),
+  remarks: z.string().trim().max(500).optional(),
 });

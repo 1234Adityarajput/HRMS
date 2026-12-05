@@ -7,10 +7,16 @@ import { uuidSchema } from "@/validators/common";
 export async function GET(request: NextRequest) {
   try {
     const actor = await requireApiAuth();
-    const managerIdParam = request.nextUrl.searchParams.get("managerId");
+    const sp = request.nextUrl.searchParams;
+    const managerIdParam = sp.get("managerId");
+    const includeHistory = sp.get("includeHistory") === "true";
     const managerId = managerIdParam ? uuidSchema.parse(managerIdParam) : undefined;
 
-    const assignments = await getAssignedTeamForActor(actor, managerId);
+    const assignments = await getAssignedTeamForActor(
+      actor,
+      managerId,
+      includeHistory
+    );
     return apiSuccess(assignments);
   } catch (error) {
     return apiError(error);

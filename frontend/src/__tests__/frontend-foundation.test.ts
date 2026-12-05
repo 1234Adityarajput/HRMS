@@ -12,12 +12,15 @@ import {
   overtimeFormSchema,
   passwordPolicySchema,
   regularizationFormSchema,
+  salaryAdvanceFormSchema,
+  salaryComponentFormSchema,
   shiftFormSchema,
+  taxDeclarationFormSchema,
 } from "@/lib/validators";
 import { resolveBackendUrl } from "@/services/http-client";
 
 describe("Frontend role-based navigation configuration", () => {
-  it("activates Phase 2 and Phase 3 modules per role while keeping Phase 4+ planned", () => {
+  it("activates Phase 2-5 modules per role with strict payroll isolation", () => {
     const adminItems = getNavigationForRole("ADMIN").flatMap((g) => g.items);
     const managerItems = getNavigationForRole("MANAGER").flatMap((g) => g.items);
     const employeeItems = getNavigationForRole("EMPLOYEE").flatMap(
@@ -30,10 +33,16 @@ describe("Frontend role-based navigation configuration", () => {
     expect(adminActive).toEqual([
       "dashboard",
       "my-profile",
+      "organization",
+      "branches",
       "employees",
       "departments",
+      "teams",
       "designations",
       "managers",
+      "org-chart",
+      "transfers",
+      "org-reports",
       "my-attendance",
       "attendance-overview",
       "attendance-history",
@@ -50,6 +59,18 @@ describe("Frontend role-based navigation configuration", () => {
       "leave-policies",
       "leave-balances",
       "leave-reports",
+      "payroll-admin",
+      "salary-structures",
+      "employee-salaries",
+      "statutory-compliance",
+      "payroll-process",
+      "payroll-history",
+      "bonuses-incentives",
+      "advances-loans",
+      "payroll-payments",
+      "payslips",
+      "payroll-reports",
+      "projects",
       "reports",
       "roles",
       "audit-logs",
@@ -61,6 +82,9 @@ describe("Frontend role-based navigation configuration", () => {
       "dashboard",
       "my-profile",
       "my-team",
+      "teams",
+      "org-chart",
+      "org-reports",
       "team-leaves",
       "my-leaves",
       "apply-leave",
@@ -75,6 +99,11 @@ describe("Frontend role-based navigation configuration", () => {
       "regularizations",
       "overtime",
       "reports",
+      "my-payroll",
+      "my-payslips",
+      "advances-loans",
+      "team-incentives",
+      "projects",
     ]);
 
     expect(
@@ -82,6 +111,8 @@ describe("Frontend role-based navigation configuration", () => {
     ).toEqual([
       "dashboard",
       "my-profile",
+      "teams",
+      "org-chart",
       "my-attendance",
       "attendance-history",
       "regularizations",
@@ -91,9 +122,15 @@ describe("Frontend role-based navigation configuration", () => {
       "leave-history",
       "leave-balances",
       "leave-calendar",
+      "my-payroll",
+      "my-payslips",
+      "advances-loans",
     ]);
 
-    expect(adminItems.find((i) => i.id === "payroll")?.status).toBe("planned");
+    // Ensure Managers/Employees never expose admin salary structures or processing nav
+    expect(managerItems.some((i) => i.id === "payroll-process")).toBe(false);
+    expect(employeeItems.some((i) => i.id === "employee-salaries")).toBe(false);
+    expect(adminItems.find((i) => i.id === "expenses")?.status).toBe("planned");
   });
 });
 
@@ -220,6 +257,38 @@ describe("Frontend validators & backend URL resolution", () => {
         transactionType: "MANUAL_ADJUSTMENT",
         daysDelta: 1.5,
         reason: "Comp-off grant for weekend release",
+      }).success
+    ).toBe(true);
+
+    expect(
+      salaryComponentFormSchema.safeParse({
+        name: "Basic Salary",
+        code: "BASIC",
+        category: "EARNING",
+        calculationType: "PERCENTAGE_OF_CTC",
+        defaultValue: 50,
+        isTaxable: true,
+        isStatutoryApplicable: true,
+      }).success
+    ).toBe(true);
+
+    expect(
+      salaryAdvanceFormSchema.safeParse({
+        amount: 25000,
+        installments: 5,
+        startMonth: "2026-12",
+        reason: "Medical emergency family support",
+      }).success
+    ).toBe(true);
+
+    expect(
+      taxDeclarationFormSchema.safeParse({
+        financialYear: "2026-2027",
+        regime: "OLD_REGIME",
+        section80C: 150000,
+        section80D: 25000,
+        hraExemption: 120000,
+        otherExemptions: 0,
       }).success
     ).toBe(true);
   });

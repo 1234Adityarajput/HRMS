@@ -43,3 +43,19 @@ All backend REST APIs live under `backend/src/app/api/` and are consumed by `fro
 - `GET /api/leaves/dashboard` — Role-specific Employee, Manager, or Admin leave dashboard payload
 - `GET /api/leaves/calendar` (`?scope=self|team|company&startDate=&endDate=&departmentId=`) — Role-scoped leave & holiday events (private reasons redacted from peers)
 - `GET /api/leaves/reports` (`reportType`: `employee`, `department`, `leave_type`, `monthly`, `annual`, `balance`, `pending`, `utilization`; `format`: `json`, `xlsx`, `pdf`, `csv`)
+
+## Phase 5 Endpoints (Payroll & Salary Management)
+
+- **Salary Components & Structures:** `GET/POST /api/payroll/components`, `POST /api/payroll/components/seed`, `PUT /api/payroll/components/[id]`, `GET/POST /api/payroll/structures`, `GET/PUT /api/payroll/structures/[id]`
+- **Employee Salaries, Revisions & Confidential Profile:** `GET /api/payroll/salaries`, `POST /api/payroll/salaries/assign`, `POST /api/payroll/salaries/revise`, `GET /api/payroll/salaries/employee`, `PUT /api/payroll/salaries/profile/[employeeId]`
+- **Statutory Configs & Tax Declarations:** `GET/POST /api/payroll/statutory`, `GET/PUT /api/payroll/tax-declarations`
+- **Bonuses, Incentives, Advances & Loans:** `GET/POST /api/payroll/bonuses`, `POST /api/payroll/bonuses/[id]/decision`, `GET/POST /api/payroll/incentives`, `POST /api/payroll/incentives/[id]/decision`, `GET/POST /api/payroll/advances`, `POST /api/payroll/advances/[id]/decision`, `POST /api/payroll/loans`, `POST /api/payroll/loans/[id]/decision`
+- **Payroll Processing, Workflow & Dashboard:** `GET /api/payroll/dashboard`, `GET/POST /api/payroll/periods`, `GET /api/payroll/runs`, `POST /api/payroll/runs/calculate`, `GET /api/payroll/runs/[id]`, `GET /api/payroll/employee-payroll/[id]`, `POST /api/payroll/runs/[id]/submit`, `POST /api/payroll/runs/[id]/approve`, `POST /api/payroll/runs/[id]/reject`, `POST /api/payroll/runs/[id]/finalize`
+- **Payslips, Disbursements & 14 Reports:** `GET /api/payroll/payslips`, `GET /api/payroll/payslips/[id]`, `GET /api/payroll/payslips/[id]/pdf` (binary `%PDF`), `GET /api/payroll/payments`, `PATCH /api/payroll/payments/[id]`, `GET /api/payroll/payments/export` (`csv`/`xlsx`), `GET /api/payroll/reports` (`reportType`: `monthly`, `annual`, `employee_salary`, `department`, `earnings`, `deductions`, `net_salary`, `pf`, `esi`, `professional_tax`, `tds`, `overtime`, `loan_advance`, `payment`; `format`: `json`, `xlsx`, `pdf`, `csv`)
+
+## Phase 6 Endpoints (Department & Organization Management)
+
+- **Company, Branches & Cost Centers:** `GET/PUT /api/company`, `GET/POST /api/branches`, `GET/PUT /api/branches/[id]`, `PATCH /api/branches/[id]/status`, `GET/POST /api/org/cost-centers`, `PUT /api/org/cost-centers/[id]`
+- **Departments, Designations & Reporting:** Extended `GET/POST /api/departments`, `GET/PUT /api/departments/[id]`, `GET/POST /api/designations`, `GET/PUT /api/designations/[id]`, `GET /api/managers/team?includeHistory=true`
+- **Teams & Rosters:** `GET/POST /api/org/teams`, `GET/PUT /api/org/teams/[id]`, `PATCH /api/org/teams/[id]/status`, `POST/DELETE /api/org/teams/[id]/members`
+- **Transfers, Org Chart, Dashboard & Reports:** `GET/POST /api/org/transfers`, `POST /api/org/transfers/[id]/review`, `GET /api/org/chart`, `GET /api/org/dashboard`, `GET /api/org/reports` (`reportType`: `branch_distribution`, `department_distribution`, `team_distribution`, `transfer_history`, `reporting_hierarchy`; `format`: `json`, `xlsx`, `pdf`, `csv`)

@@ -24,6 +24,11 @@ export const createDesignationSchema = z.object({
     .max(32)
     .regex(/^[A-Z0-9_-]+$/, "Use uppercase letters, numbers, - or _"),
   departmentId: uuidSchema.optional().nullable(),
+  reportingDesignationId: uuidSchema.optional().nullable(),
+  employmentCategory: z
+    .enum(["FULL_TIME", "PART_TIME", "CONTRACT", "INTERN", "CONSULTANT"])
+    .optional()
+    .nullable(),
   level: z.coerce.number().int().min(1).max(20).default(1),
   description: z.string().trim().max(1000).optional(),
 });

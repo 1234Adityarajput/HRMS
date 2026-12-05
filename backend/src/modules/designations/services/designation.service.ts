@@ -114,6 +114,8 @@ export async function createDesignation(
     data: {
       companyId: company.id,
       departmentId: input.departmentId ?? null,
+      reportingDesignationId: input.reportingDesignationId ?? null,
+      employmentCategory: input.employmentCategory ?? null,
       title: input.title,
       code: input.code,
       level: input.level,
@@ -150,6 +152,10 @@ export async function updateDesignation(
     throw new NotFoundError("Designation not found");
   }
 
+  if (input.reportingDesignationId === designationId) {
+    throw new BadRequestError("A designation cannot report to itself.");
+  }
+
   const duplicate = await prisma.designation.findFirst({
     where: {
       companyId: existing.companyId,
@@ -166,6 +172,8 @@ export async function updateDesignation(
     where: { id: designationId },
     data: {
       departmentId: input.departmentId ?? null,
+      reportingDesignationId: input.reportingDesignationId ?? null,
+      employmentCategory: input.employmentCategory ?? null,
       title: input.title,
       code: input.code,
       level: input.level,

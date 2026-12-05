@@ -24,13 +24,23 @@ All database schemas, migrations, and Prisma 7 configurations live exclusively i
   - `LeaveApplication`: Full/half-day (`HalfDaySession`) applications storing backend-computed `totalDays`, `excludedWeeklyOffDays`, `excludedHolidayDays`, `leaveDates[]`, `status` (`DRAFT`, `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, `WITHDRAWN`), `assignedApproverEmployeeId`, and private attachment keys.
   - `LeaveApproval`: Audit history of actions (`SUBMITTED`, `APPROVED`, `REJECTED`, `OVERRIDDEN`, `WITHDRAWN`, `CANCEL_REQUESTED`, `CANCEL_APPROVED`, `CANCEL_REJECTED`, `APPROVER_REASSIGNED`).
   - `LeaveCancellationRequest`: Cancellation requests on approved leaves with `requiresApproval`, `status` (`PENDING`, `APPROVED`, `REJECTED`), and reviewer details.
-- **Compliance & Security:** `LoginActivity`, `AuditLog` (extended with `LEAVE_APPLY`, `LEAVE_APPROVE`, `LEAVE_REJECT`, `LEAVE_WITHDRAW`, `LEAVE_CANCEL_REQUEST`, `LEAVE_CANCEL_APPROVE`, `LEAVE_CANCEL_REJECT`, `LEAVE_BALANCE_ADJUST`, `LEAVE_POLICY_ASSIGN`).
+- **Compliance & Security:** `LoginActivity`, `AuditLog` (extended with `LEAVE_*` and Phase 5 `SALARY_STRUCTURE_ASSIGN`, `SALARY_REVISION`, `PAYROLL_CALCULATE`, `PAYROLL_SUBMIT`, `PAYROLL_APPROVE`, `PAYROLL_REJECT`, `PAYROLL_FINALIZE`, `PAYROLL_PAID`, `BONUS_*`, `ADVANCE_*`, `LOAN_*`, `PAYSLIP_GENERATE`, `STATUTORY_CONFIG_UPDATE`).
+- **Payroll & Salary Management (Phase 5):**
+  - **Compensation Profiles & Templates:** `EmployeePayrollProfile`, `SalaryComponent`, `SalaryStructure`, `SalaryStructureComponent`, `EmployeeSalaryAssignment`, `SalaryRevision`.
+  - **Statutory & Tax Declarations:** `StatutoryConfiguration` (effective-dated versioned `rulesJson` per `PF`, `ESI`, `PROFESSIONAL_TAX` by `stateCode`, `TDS` by `financialYear`), `TaxDeclaration`.
+  - **Bonuses, Advances & Loans:** `Bonus`, `Incentive`, `SalaryAdvance`, `EmployeeLoan`, `LoanRepayment` (idempotent `referenceKey` ledger).
+  - **Payroll Runs, Payslips & Disbursements:** `PayrollPeriod`, `PayrollRun`, `EmployeePayroll`, `PayrollEarning`, `PayrollDeduction`, `PayrollApproval`, `Payslip` (immutable `snapshotJson`), `PayrollPayment`.
+- **Department & Organization Management (Phase 6):**
+  - **Company Governance & Cost Centers:** Extended `Company` (`requireTransferApproval`, `allowMultiTeamMembership`), `Branch` (`managerEmployeeId`), `Department` (`costCenterId`, `annualBudget`), `Designation` (`employmentCategory`, `reportingDesignationId`), and `CostCenter`.
+  - **Teams & Employee Transfers:** `Team`, `TeamMember` (preserves historical membership with `joinedAt`, `leftAt`, `isActive`), and `EmployeeTransfer` (tracks `from`/`to` Branch, Department, Team, Designation, Manager, `effectiveDate`, `reason`, `status`).
 
 ## Applied Migrations
 
 - `20261204093837_phase2_core_hrms`: Phase 1 + Phase 2 schema applied to Neon (`neondb`).
 - `20261204100639_phase3_attendance_shifts`: Phase 3 Attendance, Shifts, Regularizations, Overtime, Holidays, Policy & Notifications schema applied to Neon (`neondb`).
 - `20261204112426_phase4_leave_management`: Phase 4 Leave Types, Policies, Assignments, Balances, Transactions, Applications, Approvals, Cancellations & Attendance link applied to Neon (`neondb`).
+- `20261204122512_phase5_payroll_salary`: Phase 5 Salary Structures, Assignments, Revisions, Statutory Configs, Tax Declarations, Bonuses, Incentives, Advances, Loans, Payroll Runs, Payslips & Payments schema applied to Neon (`neondb`).
+- `20261204131500_phase6_department_organization`: Phase 6 CostCenters, Teams, TeamMembers, EmployeeTransfers & extended Company/Branch/Department/Designation hierarchy applied to Neon (`neondb`).
 
 ## Migration Commands
 

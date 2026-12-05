@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, Clock, CalendarCheck, CheckCircle2, AlertCircle } from "lucide-react";
+import { Bell, CheckCheck, Clock, CalendarCheck, CheckCircle2, AlertCircle, Wallet, GitFork } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,12 +29,26 @@ function NotificationIcon({ type }: { type: NotificationType }) {
     case "OVERTIME_APPROVED":
     case "LEAVE_APPROVED":
     case "LEAVE_CANCELLATION_APPROVED":
+    case "PAYROLL_APPROVED":
+    case "PAYROLL_FINALIZED":
+    case "PAYROLL_PAID":
+    case "ORG_TRANSFER_APPROVED":
       return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />;
     case "REGULARIZATION_REJECTED":
     case "OVERTIME_REJECTED":
     case "LEAVE_REJECTED":
     case "LEAVE_CANCELLATION_REJECTED":
+    case "PAYROLL_REJECTED":
+    case "ORG_TRANSFER_REJECTED":
       return <AlertCircle className="h-3.5 w-3.5 text-destructive" />;
+    case "ORG_TRANSFER_REQUESTED":
+    case "TEAM_ASSIGNED":
+      return <GitFork className="h-3.5 w-3.5 text-indigo-600" />;
+    case "PAYSLIP_AVAILABLE":
+    case "PAYROLL_APPROVAL_REQUIRED":
+    case "ADVANCE_DECISION":
+    case "LOAN_DECISION":
+      return <Wallet className="h-3.5 w-3.5 text-primary" />;
     case "SHIFT_ASSIGNED":
     case "LEAVE_SUBMITTED":
     case "LEAVE_CANCELLATION_REQUESTED":

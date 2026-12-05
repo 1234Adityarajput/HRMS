@@ -29,6 +29,7 @@ import { departmentFormSchema } from "@/lib/validators";
 import {
   createDepartment,
   fetchBranches,
+  fetchCostCenters,
   fetchDepartmentDetail,
   fetchDepartments,
   fetchEmployees,
@@ -38,6 +39,7 @@ import {
 import type { ApiPaginationMeta } from "@/types/api";
 import type {
   BranchItem,
+  CostCenterItem,
   DepartmentDetail,
   DepartmentSummary,
   EmployeeSummary,
@@ -52,6 +54,7 @@ export function DepartmentsWorkspace() {
   const [departments, setDepartments] = React.useState<DepartmentSummary[]>([]);
   const [pagination, setPagination] = React.useState<ApiPaginationMeta>();
   const [branches, setBranches] = React.useState<BranchItem[]>([]);
+  const [costCenters, setCostCenters] = React.useState<CostCenterItem[]>([]);
   const [employees, setEmployees] = React.useState<EmployeeSummary[]>([]);
   const [search, setSearch] = React.useState("");
   const debouncedSearch = useDebounce(search, 300);
@@ -84,7 +87,10 @@ export function DepartmentsWorkspace() {
       code: "",
       description: "",
       branchId: "",
+      parentDepartmentId: "",
       headEmployeeId: "",
+      costCenterId: "",
+      annualBudget: "",
     },
   });
 
@@ -99,10 +105,12 @@ export function DepartmentsWorkspace() {
     void Promise.all([
       fetchBranches(),
       fetchEmployees({ pageSize: 100, isActive: true }),
-    ]).then(([bRes, eRes]) => {
+      fetchCostCenters(),
+    ]).then(([bRes, eRes, ccRes]) => {
       if (cancelled) return;
       if (bRes.success) setBranches(bRes.data);
       if (eRes.success) setEmployees(eRes.data);
+      if (ccRes.success) setCostCenters(ccRes.data);
     });
     return () => {
       cancelled = true;
@@ -146,7 +154,10 @@ export function DepartmentsWorkspace() {
       code: "",
       description: "",
       branchId: "",
+      parentDepartmentId: "",
       headEmployeeId: "",
+      costCenterId: "",
+      annualBudget: "",
     });
     setFormOpen(true);
   }
@@ -158,7 +169,10 @@ export function DepartmentsWorkspace() {
       code: dept.code,
       description: dept.description ?? "",
       branchId: dept.branch?.id ?? "",
+      parentDepartmentId: dept.parentDepartment?.id ?? "",
       headEmployeeId: dept.headEmployee?.id ?? "",
+      costCenterId: dept.costCenter?.id ?? "",
+      annualBudget: dept.annualBudget ? String(dept.annualBudget) : "",
     });
     setFormOpen(true);
   }
@@ -180,7 +194,10 @@ export function DepartmentsWorkspace() {
       code: values.code,
       description: values.description || undefined,
       branchId: values.branchId || null,
+      parentDepartmentId: values.parentDepartmentId || null,
       headEmployeeId: values.headEmployeeId || null,
+      costCenterId: values.costCenterId || null,
+      annualBudget: values.annualBudget ? Number(values.annualBudget) : null,
     };
 
     const res = editingDept
@@ -434,6 +451,51 @@ export function DepartmentsWorkspace() {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="dept-parent">Parent Department</Label>
+            <select
+              id="dept-parent"
+              className={SELECT_CLASS}
+              {...register("parentDepartmentId")}
+            >
+              <option value="">Top-Level Department</option>
+              {departments
+                .filter((d) => !editingDept || d.id !== editingDept.id)
+                .map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} ({d.code})
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="dept-cc">Cost Center</Label>
+            <select
+              id="dept-cc"
+              className={SELECT_CLASS}
+              {...register("costCenterId")}
+            >
+              <option value="">None</option>
+              {costCenters.map((cc) => (
+                <option key={cc.id} value={cc.id}>
+                  {cc.code} — {cc.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="dept-budget">Annual Budget</Label>
+            <Input
+              id="dept-budget"
+              type="number"
+              min="0"
+              placeholder="5000000"
+              {...register("annualBudget")}
+            />
+          </div>
+        </div>
+
         <div className="space-y-1.5">
           <Label htmlFor="dept-desc">Description</Label>
           <textarea
@@ -470,7 +532,32 @@ export function DepartmentsWorkspace() {
                     {detailDept.headEmployee.lastName}
                   </Badge>
                 )}
+                {detailDept.costCenter && (
+                  <Badge variant="outline">
+                    Cost Center: {detailDept.costCenter.code}
+                  </Badge>
+                )}
+                {detailDept.parentDepartment && (
+                  <Badge variant="secondary">
+                    Parent: {detailDept.parentDepartment.name}
+                  </Badge>
+                )}
               </div>
+
+              {(detailDept.teams?.length ?? 0) > 0 && (
+                <div className="space-y-1.5">
+                  <p className="font-semibold text-foreground">
+                    Teams in Department ({detailDept.teams?.length ?? 0})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {detailDept.teams?.map((t) => (
+                      <Badge key={t.id} variant="secondary">
+                        {t.name} ({t._count.members})
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <p className="font-semibold text-foreground">

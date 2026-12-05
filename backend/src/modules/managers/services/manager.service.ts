@@ -91,10 +91,11 @@ export async function assertNoReportingCycle(
 
 export async function getAssignedTeamForActor(
   actor: AuthenticatedUser,
-  requestedManagerId?: string
+  requestedManagerId?: string,
+  includeHistory = false
 ) {
   if (actor.role === "ADMIN") {
-    return listManagerAssignments(requestedManagerId);
+    return listManagerAssignments(requestedManagerId, includeHistory);
   }
 
   if (actor.role === "MANAGER") {
@@ -107,7 +108,7 @@ export async function getAssignedTeamForActor(
         "Managers can only view their own assigned team."
       );
     }
-    return listManagerAssignments(actor.employeeId);
+    return listManagerAssignments(actor.employeeId, includeHistory);
   }
 
   throw new ForbiddenError("Employees do not manage teams.");
