@@ -73,6 +73,7 @@ describe("Frontend role-based navigation configuration", () => {
       "projects",
       "performance",
       "recruitment",
+      "onboarding",
       "reports",
       "roles",
       "audit-logs",

@@ -429,6 +429,14 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
           group: "Finance & Operations",
         },
         {
+          id: "onboarding",
+          label: "Onboarding",
+          href: "/onboarding",
+          icon: "ClipboardCheck",
+          status: "active",
+          group: "Finance & Operations",
+        },
+        {
           id: "assets",
           label: "IT Assets",
           href: "/coming-soon?module=assets",

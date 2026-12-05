@@ -2168,3 +2168,70 @@ export async function applyPublicJob(body: Record<string, unknown>) {
     { method: "POST", body }
   );
 }
+
+// =============================================================================
+// PHASE 11: EMPLOYEE ONBOARDING MANAGEMENT
+// =============================================================================
+
+import type {
+  EmployeeOnboardingItem,
+  OnboardingDashboardData,
+} from "@/types/hrms";
+
+export async function fetchOnboardingDashboard() {
+  return apiRequest<OnboardingDashboardData>("/api/onboarding/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchOnboardings() {
+  return apiRequest<EmployeeOnboardingItem[]>("/api/onboarding", {
+    method: "GET",
+  });
+}
+
+export async function fetchOnboardingById(id: string) {
+  return apiRequest<EmployeeOnboardingItem>(`/api/onboarding/${id}`, {
+    method: "GET",
+  });
+}
+
+export async function initiateOnboarding(body: Record<string, unknown>) {
+  return apiRequest<EmployeeOnboardingItem>("/api/onboarding", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function toggleOnboardingTask(
+  taskId: string,
+  isCompleted: boolean
+) {
+  return apiRequest<unknown>(`/api/onboarding/tasks/${taskId}`, {
+    method: "PATCH",
+    body: { isCompleted },
+  });
+}
+
+export async function verifyOnboardingDocument(
+  docId: string,
+  status: string,
+  rejectionReason?: string
+) {
+  return apiRequest<unknown>(`/api/onboarding/documents/${docId}/verify`, {
+    method: "POST",
+    body: { status, rejectionReason },
+  });
+}
+
+export async function acknowledgeOnboardingPolicy(policyId: string) {
+  return apiRequest<unknown>(`/api/onboarding/policies/${policyId}/ack`, {
+    method: "POST",
+  });
+}
+
+export async function activateOnboarding(id: string) {
+  return apiRequest<unknown>(`/api/onboarding/${id}/activate`, {
+    method: "POST",
+  });
+}

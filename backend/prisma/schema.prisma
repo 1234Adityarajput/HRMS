@@ -170,6 +170,11 @@ enum AuditAction {
   INTERVIEW_FEEDBACK_SUBMIT
   OFFER_MANAGE
   CANDIDATE_HIRED
+  ONBOARDING_WORKFLOW_CREATE
+  ONBOARDING_INITIATE
+  ONBOARDING_TASK_UPDATE
+  ONBOARDING_DOC_VERIFY
+  ONBOARDING_ACTIVATE
   EXPORT
   SYSTEM_BOOTSTRAP
 }
@@ -267,6 +272,11 @@ enum NotificationType {
   INTERVIEW_SCHEDULED
   OFFER_RELEASED
   OFFER_DECISION
+  ONBOARDING_INITIATED
+  ONBOARDING_DOC_REJECTED
+  ONBOARDING_DOC_VERIFIED
+  ONBOARDING_COMPLETED
+  EMPLOYEE_ACTIVATED
   GENERAL
 }
 
@@ -464,6 +474,9 @@ model Company {
   jobOpenings       JobOpening[]
   candidates        Candidate[]
   jobOffers         JobOffer[]
+  onboardingFlows   OnboardingWorkflow[]
+  employeeOnboards  EmployeeOnboarding[]
+  inductionSessions InductionSession[]
   salaryComponents  SalaryComponent[]
   salaryStructures  SalaryStructure[]
   salaryAssignments EmployeeSalaryAssignment[]
@@ -892,6 +905,7 @@ model Employee {
   recruitedApplications   CandidateApplication[]
   interviewsConducted     InterviewFeedback[]
   hiredFromCandidate      Candidate?                 @relation("HiredEmployeeCandidate")
+  onboarding              EmployeeOnboarding?
 
   @@index([companyId, employmentStatus])
   @@index([companyId, isActive])
@@ -2892,4 +2906,142 @@ model JobOffer {
   jobOpening  JobOpening           @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
 
   @@index([companyId, status])
+}
+
+// =============================================================================
+// PHASE 11: EMPLOYEE ONBOARDING MANAGEMENT
+// =============================================================================
+
+enum OnboardingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PENDING_APPROVAL
+  COMPLETED
+  DELAYED
+}
+
+enum OnboardingDocStatus {
+  PENDING
+  SUBMITTED
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  RESUBMISSION_REQUIRED
+}
+
+model OnboardingWorkflow {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  name        String   @db.VarChar(180)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  stagesJson  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  onboardings EmployeeOnboarding[]
+
+  @@index([companyId, isActive])
+}
+
+model EmployeeOnboarding {
+  id                   String           @id @default(uuid()) @db.Uuid
+  companyId            String           @db.Uuid
+  employeeId           String           @unique @db.Uuid
+  workflowId           String?          @db.Uuid
+  status               OnboardingStatus @default(IN_PROGRESS)
+  startDate            DateTime         @db.Date
+  targetCompletionDate DateTime?        @db.Date
+  completedAt          DateTime?
+  activatedAt          DateTime?
+  activatedByUserId    String?          @db.Uuid
+  personalInfoJson     Json?
+  progressPercent      Int              @default(0)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  company         Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employee        Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workflow        OnboardingWorkflow?    @relation(fields: [workflowId], references: [id], onDelete: SetNull)
+  tasks           OnboardingTask[]
+  documents       OnboardingDocument[]
+  policies        PolicyAcknowledgment[]
+  assetRequests   AssetSetupRequest[]
+
+  @@index([companyId, status])
+}
+
+model OnboardingTask {
+  id           String    @id @default(uuid()) @db.Uuid
+  onboardingId String    @db.Uuid
+  title        String    @db.VarChar(200)
+  ownerRole    String    @default("HR") @db.VarChar(40)
+  isMandatory  Boolean   @default(true)
+  isCompleted  Boolean   @default(false)
+  dueDate      DateTime? @db.Date
+  completedAt  DateTime?
+  notes        String?   @db.Text
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  onboarding EmployeeOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+
+  @@index([onboardingId, isCompleted])
+}
+
+model OnboardingDocument {
+  id              String              @id @default(uuid()) @db.Uuid
+  onboardingId    String              @db.Uuid
+  category        String              @db.VarChar(100)
+  fileName        String?             @db.VarChar(255)
+  fileUrl         String?             @db.Text
+  status          OnboardingDocStatus @default(PENDING)
+  isMandatory     Boolean             @default(true)
+  rejectionReason String?             @db.Text
+  uploadedAt      DateTime?
+  verifiedAt      DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  onboarding EmployeeOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+
+  @@index([onboardingId, status])
+}
+
+model InductionSession {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @db.Uuid
+  title       String   @db.VarChar(200)
+  category    String   @db.VarChar(80)
+  scheduledAt DateTime
+  meetingLink String?  @db.VarChar(500)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model PolicyAcknowledgment {
+  id             String    @id @default(uuid()) @db.Uuid
+  onboardingId   String    @db.Uuid
+  policyName     String    @db.VarChar(200)
+  version        String    @default("1.0") @db.VarChar(20)
+  acknowledged   Boolean   @default(false)
+  acknowledgedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  onboarding EmployeeOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+}
+
+model AssetSetupRequest {
+  id           String   @id @default(uuid()) @db.Uuid
+  onboardingId String   @db.Uuid
+  assetType    String   @db.VarChar(100)
+  status       String   @default("REQUESTED") @db.VarChar(40)
+  notes        String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  onboarding EmployeeOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
 }

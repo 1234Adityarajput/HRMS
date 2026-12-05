@@ -78,6 +78,11 @@ export const PERMISSIONS = {
   RECRUITMENT_OFFER_MANAGE: "recruitment:offer_manage",
   RECRUITMENT_REQUISITION: "recruitment:requisition",
   REPORTS_RECRUITMENT: "reports:recruitment",
+  ONBOARDING_SELF: "onboarding:self",
+  ONBOARDING_READ: "onboarding:read",
+  ONBOARDING_MANAGE: "onboarding:manage",
+  ONBOARDING_VERIFY: "onboarding:verify",
+  ONBOARDING_ACTIVATE: "onboarding:activate",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -544,6 +549,36 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "recruitment",
     description: "View and export recruitment analytics reports",
   },
+  {
+    code: PERMISSIONS.ONBOARDING_SELF,
+    module: "onboarding",
+    action: "self",
+    description: "Complete own onboarding form, upload documents, and acknowledge policies",
+  },
+  {
+    code: PERMISSIONS.ONBOARDING_READ,
+    module: "onboarding",
+    action: "read",
+    description: "View employee onboarding progress and checklists",
+  },
+  {
+    code: PERMISSIONS.ONBOARDING_MANAGE,
+    module: "onboarding",
+    action: "manage",
+    description: "Create workflows, initiate onboarding, and manage tasks",
+  },
+  {
+    code: PERMISSIONS.ONBOARDING_VERIFY,
+    module: "onboarding",
+    action: "verify",
+    description: "Verify or reject submitted onboarding documents",
+  },
+  {
+    code: PERMISSIONS.ONBOARDING_ACTIVATE,
+    module: "onboarding",
+    action: "activate",
+    description: "Approve completion and activate onboarded employee accounts",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -591,6 +626,8 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.RECRUITMENT_READ,
     PERMISSIONS.RECRUITMENT_INTERVIEW,
     PERMISSIONS.RECRUITMENT_REQUISITION,
+    PERMISSIONS.ONBOARDING_SELF,
+    PERMISSIONS.ONBOARDING_READ,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,
@@ -611,6 +648,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.TASK_READ,
     PERMISSIONS.TIMESHEET_SELF,
     PERMISSIONS.PERFORMANCE_SELF,
+    PERMISSIONS.ONBOARDING_SELF,
   ],
 };
 

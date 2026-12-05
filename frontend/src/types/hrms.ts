@@ -2532,3 +2532,76 @@ export interface JobOfferItem {
   };
   jobOpening: { id: string; code: string; title: string };
 }
+
+// =============================================================================
+// PHASE 11: EMPLOYEE ONBOARDING MANAGEMENT TYPES
+// =============================================================================
+
+export type OnboardingStatus =
+  | "NOT_STARTED"
+  | "IN_PROGRESS"
+  | "PENDING_APPROVAL"
+  | "COMPLETED"
+  | "DELAYED";
+
+export type OnboardingDocStatus =
+  | "PENDING"
+  | "SUBMITTED"
+  | "UNDER_REVIEW"
+  | "VERIFIED"
+  | "REJECTED"
+  | "RESUBMISSION_REQUIRED";
+
+export interface OnboardingDashboardData {
+  totalOnboarding: number;
+  inProgress: number;
+  completed: number;
+  awaitingActivation: number;
+  pendingTasks: number;
+  pendingDocs: number;
+}
+
+export interface OnboardingTaskItem {
+  id: string;
+  title: string;
+  ownerRole: string;
+  isMandatory: boolean;
+  isCompleted: boolean;
+}
+
+export interface OnboardingDocumentItem {
+  id: string;
+  category: string;
+  fileName?: string | null;
+  status: OnboardingDocStatus;
+  isMandatory: boolean;
+  rejectionReason?: string | null;
+}
+
+export interface PolicyAcknowledgmentItem {
+  id: string;
+  policyName: string;
+  version: string;
+  acknowledged: boolean;
+}
+
+export interface EmployeeOnboardingItem {
+  id: string;
+  employeeId: string;
+  status: OnboardingStatus;
+  startDate: string;
+  progressPercent: number;
+  activatedAt?: string | null;
+  employee: {
+    id: string;
+    employeeCode: string;
+    firstName: string;
+    lastName: string;
+    workEmail: string;
+    department?: { name: string } | null;
+    designation?: { title: string } | null;
+  };
+  tasks?: OnboardingTaskItem[];
+  documents?: OnboardingDocumentItem[];
+  policies?: PolicyAcknowledgmentItem[];
+}
