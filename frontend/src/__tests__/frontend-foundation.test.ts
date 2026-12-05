@@ -141,7 +141,7 @@ describe("Frontend role-based navigation configuration", () => {
     // Ensure Managers/Employees never expose admin salary structures or processing nav
     expect(managerItems.some((i) => i.id === "payroll-process")).toBe(false);
     expect(employeeItems.some((i) => i.id === "employee-salaries")).toBe(false);
-    expect(adminItems.find((i) => i.id === "expenses")?.status).toBe("planned");
+    expect(adminItems.find((i) => i.id === "expenses")?.status).toBe("active");
   });
 });
 
