@@ -72,6 +72,12 @@ export const PERMISSIONS = {
   PERFORMANCE_MANAGE: "performance:manage",
   PERFORMANCE_PIP_MANAGE: "performance:pip_manage",
   REPORTS_PERFORMANCE: "reports:performance",
+  RECRUITMENT_READ: "recruitment:read",
+  RECRUITMENT_MANAGE: "recruitment:manage",
+  RECRUITMENT_INTERVIEW: "recruitment:interview",
+  RECRUITMENT_OFFER_MANAGE: "recruitment:offer_manage",
+  RECRUITMENT_REQUISITION: "recruitment:requisition",
+  REPORTS_RECRUITMENT: "reports:recruitment",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -502,6 +508,42 @@ export const PERMISSION_DEFINITIONS: Array<{
     action: "performance",
     description: "View and export performance management reports",
   },
+  {
+    code: PERMISSIONS.RECRUITMENT_READ,
+    module: "recruitment",
+    action: "read",
+    description: "View job openings, candidates, and recruitment pipeline",
+  },
+  {
+    code: PERMISSIONS.RECRUITMENT_MANAGE,
+    module: "recruitment",
+    action: "manage",
+    description: "Create/publish job openings, manage candidates, and hire",
+  },
+  {
+    code: PERMISSIONS.RECRUITMENT_INTERVIEW,
+    module: "recruitment",
+    action: "interview",
+    description: "Schedule interviews and submit interview feedback",
+  },
+  {
+    code: PERMISSIONS.RECRUITMENT_OFFER_MANAGE,
+    module: "recruitment",
+    action: "offer_manage",
+    description: "Create, approve, and send job offers",
+  },
+  {
+    code: PERMISSIONS.RECRUITMENT_REQUISITION,
+    module: "recruitment",
+    action: "requisition",
+    description: "Submit hiring requisitions for approval",
+  },
+  {
+    code: PERMISSIONS.REPORTS_RECRUITMENT,
+    module: "reports",
+    action: "recruitment",
+    description: "View and export recruitment analytics reports",
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
@@ -546,6 +588,9 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
     PERMISSIONS.PERFORMANCE_READ_TEAM,
     PERMISSIONS.PERFORMANCE_REVIEW,
     PERMISSIONS.REPORTS_PERFORMANCE,
+    PERMISSIONS.RECRUITMENT_READ,
+    PERMISSIONS.RECRUITMENT_INTERVIEW,
+    PERMISSIONS.RECRUITMENT_REQUISITION,
   ],
   EMPLOYEE: [
     PERMISSIONS.DASHBOARD_VIEW,

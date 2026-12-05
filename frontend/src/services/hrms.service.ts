@@ -2075,3 +2075,96 @@ export async function createPIP(body: Record<string, unknown>) {
     body,
   });
 }
+
+// =============================================================================
+// PHASE 10: RECRUITMENT MANAGEMENT
+// =============================================================================
+
+import type {
+  CandidateApplicationItem,
+  CandidateItem,
+  InterviewItem,
+  JobOfferItem,
+  JobOpeningItem,
+  RecruitmentDashboardData,
+} from "@/types/hrms";
+
+export async function fetchRecruitmentDashboard() {
+  return apiRequest<RecruitmentDashboardData>("/api/recruitment/dashboard", {
+    method: "GET",
+  });
+}
+
+export async function fetchJobOpenings() {
+  return apiRequest<JobOpeningItem[]>("/api/recruitment/openings", {
+    method: "GET",
+  });
+}
+
+export async function createJobOpening(body: Record<string, unknown>) {
+  return apiRequest<JobOpeningItem>("/api/recruitment/openings", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchCandidates(search?: string) {
+  return apiRequest<CandidateItem[]>(
+    `/api/recruitment/candidates${toQueryString({ search })}`,
+    { method: "GET" }
+  );
+}
+
+export async function createCandidate(body: Record<string, unknown>) {
+  return apiRequest<CandidateItem>("/api/recruitment/candidates", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function fetchApplications(jobOpeningId?: string) {
+  return apiRequest<CandidateApplicationItem[]>(
+    `/api/recruitment/applications${toQueryString({ jobOpeningId })}`,
+    { method: "GET" }
+  );
+}
+
+export async function updateApplicationStage(
+  id: string,
+  stage: string,
+  notes?: string
+) {
+  return apiRequest<CandidateApplicationItem>(
+    `/api/recruitment/applications/${id}/stage`,
+    { method: "PATCH", body: { stage, notes } }
+  );
+}
+
+export async function fetchInterviews() {
+  return apiRequest<InterviewItem[]>("/api/recruitment/interviews", {
+    method: "GET",
+  });
+}
+
+export async function fetchOffers() {
+  return apiRequest<JobOfferItem[]>("/api/recruitment/offers", {
+    method: "GET",
+  });
+}
+
+export async function hireFromOffer(offerId: string) {
+  return apiRequest<unknown>(`/api/recruitment/offers/${offerId}/hire`, {
+    method: "POST",
+  });
+}
+
+export async function fetchPublicJobs() {
+  return apiRequest<JobOpeningItem[]>("/api/public/jobs", { method: "GET" });
+}
+
+export async function applyPublicJob(body: Record<string, unknown>) {
+  return apiRequest<{ applicationId: string; status: string }>(
+    "/api/public/jobs/apply",
+    { method: "POST", body }
+  );
+}

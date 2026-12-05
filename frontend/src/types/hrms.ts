@@ -2129,6 +2129,38 @@ export interface TimesheetEntryItem {
   };
 }
 
+
+
+export interface InterviewItem {
+  id: string;
+  roundName: string;
+  type: string;
+  status: string;
+  scheduledAt: string;
+  durationMins: number;
+  meetingLink?: string | null;
+  application: {
+    candidate: { id: string; firstName: string; lastName: string };
+    jobOpening: { id: string; code: string; title: string };
+  };
+}
+
+export interface JobOfferItem {
+  id: string;
+  version: number;
+  designation: string;
+  offeredSalary: string | number;
+  joiningDate: string;
+  status: string;
+  candidate: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    hiredEmployeeId?: string | null;
+  };
+  jobOpening: { id: string; code: string; title: string };
+}
+
 export interface TimesheetItem {
   id: string;
   employeeId: string;
@@ -2290,6 +2322,38 @@ export interface PerformanceReviewItem {
   };
 }
 
+
+
+export interface InterviewItem {
+  id: string;
+  roundName: string;
+  type: string;
+  status: string;
+  scheduledAt: string;
+  durationMins: number;
+  meetingLink?: string | null;
+  application: {
+    candidate: { id: string; firstName: string; lastName: string };
+    jobOpening: { id: string; code: string; title: string };
+  };
+}
+
+export interface JobOfferItem {
+  id: string;
+  version: number;
+  designation: string;
+  offeredSalary: string | number;
+  joiningDate: string;
+  status: string;
+  candidate: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    hiredEmployeeId?: string | null;
+  };
+  jobOpening: { id: string; code: string; title: string };
+}
+
 export interface FeedbackRequestItem {
   id: string;
   title: string;
@@ -2324,4 +2388,147 @@ export interface PIPItem {
     lastName: string;
     employeeCode: string;
   };
+}
+
+
+
+export interface InterviewItem {
+  id: string;
+  roundName: string;
+  type: string;
+  status: string;
+  scheduledAt: string;
+  durationMins: number;
+  meetingLink?: string | null;
+  application: {
+    candidate: { id: string; firstName: string; lastName: string };
+    jobOpening: { id: string; code: string; title: string };
+  };
+}
+
+export interface JobOfferItem {
+  id: string;
+  version: number;
+  designation: string;
+  offeredSalary: string | number;
+  joiningDate: string;
+  status: string;
+  candidate: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    hiredEmployeeId?: string | null;
+  };
+  jobOpening: { id: string; code: string; title: string };
+}
+
+// =============================================================================
+// PHASE 10: RECRUITMENT MANAGEMENT TYPES
+// =============================================================================
+
+export type JobOpeningStatus =
+  | "DRAFT"
+  | "PENDING_APPROVAL"
+  | "OPEN"
+  | "ON_HOLD"
+  | "CLOSED"
+  | "ARCHIVED";
+
+export type ApplicationStage =
+  | "APPLIED"
+  | "SCREENING"
+  | "SHORTLISTED"
+  | "INTERVIEW"
+  | "ASSESSMENT"
+  | "SELECTED"
+  | "OFFER_RELEASED"
+  | "OFFER_ACCEPTED"
+  | "HIRED"
+  | "REJECTED"
+  | "WITHDRAWN";
+
+export interface RecruitmentDashboardData {
+  totalOpenings: number;
+  activeOpenings: number;
+  draftOpenings: number;
+  totalCandidates: number;
+  totalApplications: number;
+  shortlisted: number;
+  interviewsScheduled: number;
+  offersReleased: number;
+  offersAccepted: number;
+  hired: number;
+}
+
+export interface JobOpeningItem {
+  id: string;
+  code: string;
+  title: string;
+  description?: string | null;
+  employmentType: string;
+  vacancies: number;
+  minExperience: number;
+  location?: string | null;
+  status: JobOpeningStatus;
+  deadline?: string | null;
+  _count?: { applications: number };
+}
+
+export interface CandidateItem {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string | null;
+  location?: string | null;
+  totalExperience: string | number;
+  source: string;
+  hiredEmployeeId?: string | null;
+  _count?: { applications: number };
+}
+
+export interface CandidateApplicationItem {
+  id: string;
+  jobOpeningId: string;
+  candidateId: string;
+  stage: ApplicationStage;
+  appliedAt: string;
+  candidate: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    totalExperience: string | number;
+  };
+  jobOpening: { id: string; code: string; title: string };
+}
+
+export interface InterviewItem {
+  id: string;
+  roundName: string;
+  type: string;
+  status: string;
+  scheduledAt: string;
+  durationMins: number;
+  meetingLink?: string | null;
+  application: {
+    candidate: { id: string; firstName: string; lastName: string };
+    jobOpening: { id: string; code: string; title: string };
+  };
+}
+
+export interface JobOfferItem {
+  id: string;
+  version: number;
+  designation: string;
+  offeredSalary: string | number;
+  joiningDate: string;
+  status: string;
+  candidate: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    hiredEmployeeId?: string | null;
+  };
+  jobOpening: { id: string; code: string; title: string };
 }

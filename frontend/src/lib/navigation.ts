@@ -423,9 +423,9 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
         {
           id: "recruitment",
           label: "Recruitment",
-          href: "/coming-soon?module=recruitment",
+          href: "/recruitment",
           icon: "UserPlus",
-          status: "planned",
+          status: "active",
           group: "Finance & Operations",
         },
         {
