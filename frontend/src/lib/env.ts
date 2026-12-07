@@ -1,6 +1,9 @@
 export function getPublicBackendUrl(): string {
+  if (typeof window !== "undefined") {
+    return "";
+  }
   return (
-    process.env.NEXT_PUBLIC_BACKEND_API_URL?.replace(/\/+$/, "") ??
+    process.env.NEXT_PUBLIC_BACKEND_API_URL?.replace(/\/+$/, "") ||
     "http://localhost:3001"
   );
 }
