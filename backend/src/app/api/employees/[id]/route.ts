@@ -41,3 +41,22 @@ export async function PUT(
     return apiError(error);
   }
 }
+
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const actor = await requireApiAuth();
+    if (actor.role !== "ADMIN") {
+      return apiError(new Error("Forbidden: Admin access required"));
+    }
+    const { id } = await context.params;
+    const validId = uuidSchema.parse(id);
+    const { prisma } = await import("@/lib/db/prisma");
+    await prisma.employee.delete({ where: { id: validId } });
+    return apiSuccess({ deleted: true, id: validId }, { message: "Employee deleted" });
+  } catch (error) {
+    return apiError(error);
+  }
+}

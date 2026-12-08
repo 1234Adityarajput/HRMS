@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowUpDown, Eye, Plus, Power, Users } from "lucide-react";
+import { ArrowUpDown, Eye, Plus, Power, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -286,6 +286,23 @@ export function EmployeesWorkspace({ user }: { user: AuthenticatedUser }) {
               }
             >
               <Power className="size-3.5" />
+            </Button>
+          )}
+          {isAdmin && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-destructive hover:text-destructive"
+              title="Delete employee"
+              onClick={async () => {
+                const res = await fetch(`/api/employees/${emp.id}`, {
+                  method: "DELETE",
+                  credentials: "include",
+                });
+                if (res.ok) window.location.reload();
+              }}
+            >
+              <Trash2 className="size-3.5" />
             </Button>
           )}
         </div>
