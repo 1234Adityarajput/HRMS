@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { ExportButtons } from "@/components/shared/ExportButtons";
 import {
   completeEmployeeExit,
   fetchExitDashboard,
@@ -106,6 +107,7 @@ export default function ExitManagementPage() {
         title="Resignation & Exit Management"
         description="Manage resignation requests, notice periods, exit clearances, and final exits."
       />
+      <ExportButtons data={resignations} filename="resignations" />
 
       {dashboard && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

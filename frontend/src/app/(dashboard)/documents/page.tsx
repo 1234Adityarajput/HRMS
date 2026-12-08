@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { ExportButtons } from "@/components/shared/ExportButtons";
 import {
   acknowledgeCompanyDocument,
   fetchCompanyDocuments,
@@ -84,6 +85,7 @@ export default function DocumentsPage() {
         title="Documents & Certificates"
         description="Manage employee documents, company policies, acknowledgements, and certificates."
       />
+      <ExportButtons data={empDocs} filename="documents" />
 
       {dashboard && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

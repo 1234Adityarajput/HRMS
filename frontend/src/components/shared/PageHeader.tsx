@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { GlobalExportButtons } from "@/components/shared/GlobalExportButtons";
 
 interface PageHeaderProps {
   title: string;
@@ -15,7 +16,10 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
           <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      <div className="flex flex-wrap items-center gap-2">
+        <GlobalExportButtons filename={title} />
+        {actions}
+      </div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { ExportButtons } from "@/components/shared/ExportButtons";
 import {
   createCompanyEvent,
   fetchCalendarDashboard,
@@ -125,6 +126,7 @@ export default function CompanyCalendarPage() {
         title="Holiday & Company Calendar"
         description="View company holidays, select optional holidays, and register for events."
       />
+      <ExportButtons data={data?.holidays ?? []} filename="holidays" />
 
       {data && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

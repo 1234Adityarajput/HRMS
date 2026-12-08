@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { ExportButtons } from "@/components/shared/ExportButtons";
 import {
   acknowledgeAnnouncement,
   createAnnouncement,
@@ -90,6 +91,7 @@ export default function AnnouncementsPage() {
         title="Announcements"
         description="Company-wide announcements, read tracking, and acknowledgements."
       />
+      <ExportButtons data={items} filename="announcements" />
 
       {dashboard && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
