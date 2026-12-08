@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Briefcase, Edit, Eye, Plus, Power, Users } from "lucide-react";
+import { Briefcase, Edit, Eye, Plus, Power, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -288,6 +288,21 @@ export function DesignationsWorkspace() {
             aria-label="Toggle designation status"
           >
             <Power className="size-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            title="Delete designation"
+            onClick={async () => {
+              const res = await fetch(`/api/designations/${item.id}`, {
+                method: "DELETE",
+                credentials: "include",
+              });
+              if (res.ok) window.location.reload();
+            }}
+          >
+            <Trash2 className="size-3.5" />
           </Button>
         </div>
       ),

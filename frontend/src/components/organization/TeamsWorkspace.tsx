@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Edit, Eye, Plus, Power, UserMinus, UserPlus, Users } from "lucide-react";
+import { Edit, Eye, Plus, Power, Trash2, UserMinus, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -298,6 +298,23 @@ export function TeamsWorkspace({ role }: { role: SystemRole }) {
               onClick={() => setStatusTarget(row)}
             >
               <Power className="h-3.5 w-3.5" />
+            </Button>
+          ) : null}
+          {canManage ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-destructive hover:text-destructive"
+              title="Delete team"
+              onClick={async () => {
+                const res = await fetch(`/api/org/teams/${row.id}`, {
+                  method: "DELETE",
+                  credentials: "include",
+                });
+                if (res.ok) window.location.reload();
+              }}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
             </Button>
           ) : null}
         </div>
