@@ -111,10 +111,6 @@ describe("Frontend role-based navigation configuration", () => {
       "regularizations",
       "overtime",
       "reports",
-      "my-payroll",
-      "my-payslips",
-      "advances-loans",
-      "team-incentives",
       "projects",
       "timesheets",
       "performance",
@@ -139,10 +135,6 @@ describe("Frontend role-based navigation configuration", () => {
       "leave-balances",
       "leave-calendar",
       "my-timesheets",
-      "my-payroll",
-      "my-payslips",
-      "advances-loans",
-      "my-expenses",
       "my-assets",
       "my-documents",
       "announcements",
@@ -317,10 +309,10 @@ describe("Frontend validators & backend URL resolution", () => {
 
   it("resolves backend API URLs cleanly", () => {
     expect(resolveBackendUrl("/api/health")).toBe(
-      "http://localhost:3001/api/health"
+      "https://hrms-qu1y.onrender.com/api/health"
     );
     expect(resolveBackendUrl("api/setup/admin")).toBe(
-      "http://localhost:3001/api/setup/admin"
+      "https://hrms-qu1y.onrender.com/api/setup/admin"
     );
   });
 });

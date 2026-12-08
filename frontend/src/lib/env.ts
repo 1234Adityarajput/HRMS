@@ -4,7 +4,7 @@ export function getPublicBackendUrl(): string {
   }
   return (
     process.env.NEXT_PUBLIC_BACKEND_API_URL?.replace(/\/+$/, "") ||
-    "http://localhost:3001"
+    "https://hrms-qu1y.onrender.com"
   );
 }
 
