@@ -26,6 +26,11 @@ export default function CompanyCalendarPage() {
   const [endAt, setEndAt] = useState("2026-12-20T11:00");
   const [requiresReg, setRequiresReg] = useState(true);
 
+  const [holidayName, setHolidayName] = useState("");
+  const [holidayDate, setHolidayDate] = useState("2026-12-25");
+  const [holidayOptional, setHolidayOptional] = useState(false);
+  const [holidayError, setHolidayError] = useState<string | null>(null);
+
   const loadData = async () => {
     setLoading(true);
     setError(null);
@@ -74,6 +79,29 @@ export default function CompanyCalendarPage() {
   if (error) {
     return <ErrorState description={error} onRetry={() => void loadData()} />;
   }
+
+  const handleCreateHoliday = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!holidayName.trim()) return;
+    setHolidayError(null);
+    const res = await fetch("/api/attendance/holidays", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: holidayName.trim(),
+        date: holidayDate,
+        isOptional: holidayOptional,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+      setHolidayError(json?.error?.message ?? "Failed to create holiday");
+      return;
+    }
+    setHolidayName("");
+    await loadData();
+  };
 
   return (
     <div className="space-y-6">
@@ -173,6 +201,46 @@ export default function CompanyCalendarPage() {
             <Button type="submit" className="w-fit">
               <CalendarPlus className="mr-1 h-4 w-4" />
               Create Event
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Create Holiday</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {holidayError && (
+            <p className="mb-3 text-sm text-destructive">{holidayError}</p>
+          )}
+          <form
+            onSubmit={handleCreateHoliday}
+            className="grid gap-3 md:grid-cols-4"
+          >
+            <Input
+              placeholder="Holiday name (e.g. Diwali, Christmas)"
+              value={holidayName}
+              onChange={(e) => setHolidayName(e.target.value)}
+              required
+            />
+            <Input
+              type="date"
+              value={holidayDate}
+              onChange={(e) => setHolidayDate(e.target.value)}
+              required
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={holidayOptional}
+                onChange={(e) => setHolidayOptional(e.target.checked)}
+              />
+              Optional Holiday
+            </label>
+            <Button type="submit" className="w-fit">
+              <CalendarPlus className="mr-1 h-4 w-4" />
+              Create Holiday
             </Button>
           </form>
         </CardContent>
