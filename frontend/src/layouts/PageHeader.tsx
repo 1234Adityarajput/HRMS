@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { GlobalExportButtons } from "@/components/shared/GlobalExportButtons";
 
 export interface PageHeaderProps {
   title: string;
@@ -35,9 +36,10 @@ export function PageHeader({
         )}
       </div>
 
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <GlobalExportButtons filename={title} />
+        {actions}
+      </div>
     </div>
   );
 }
