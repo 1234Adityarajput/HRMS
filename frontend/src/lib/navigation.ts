@@ -102,15 +102,6 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
           description: "Interactive visual Company → Branch → Dept → Team tree",
         },
         {
-          id: "transfers",
-          label: "Employee Transfers",
-          href: "/transfers",
-          icon: "ArrowLeftRight",
-          status: "active",
-          group: "Organization & People",
-          description: "Cross-branch, dept, team & designation transfers",
-        },
-        {
           id: "org-reports",
           label: "Organization Reports",
           href: "/organization/reports",
@@ -262,14 +253,6 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
     {
       label: "Operations",
       items: [
-        {
-          id: "projects",
-          label: "Projects & Tasks",
-          href: "/projects",
-          icon: "FolderKanban",
-          status: "active",
-          group: "Finance & Operations",
-        },
         {
           id: "performance",
           label: "Performance",
@@ -561,14 +544,6 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
     {
       label: "Work & Performance",
       items: [
-        {
-          id: "projects",
-          label: "Projects & Tasks",
-          href: "/projects",
-          icon: "FolderKanban",
-          status: "active",
-          group: "Work & Performance",
-        },
         {
           id: "timesheets",
           label: "Timesheets",

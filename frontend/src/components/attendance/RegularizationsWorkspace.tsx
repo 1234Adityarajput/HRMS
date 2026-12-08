@@ -286,7 +286,24 @@ export function RegularizationsWorkspace({
                   </Button>
                 </div>
               ) : (
-                <span className="text-xs text-muted-foreground">Reviewed</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Reviewed</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    onClick={async () => {
+                      const res = await fetch(`/api/regularizations/${r.id}`, {
+                        method: "DELETE",
+                        credentials: "include",
+                      });
+                      if (res.ok) window.location.reload();
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
               ),
           },
         ]

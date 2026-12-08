@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { GlobalExportButtons } from "@/components/shared/GlobalExportButtons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -430,6 +431,24 @@ export function AttendanceOverviewWorkspace({
               Adjust
             </Button>
           ) : null}
+          {isAdmin ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-destructive hover:text-destructive"
+              title="Delete attendance record"
+              onClick={async (e) => {
+                e.stopPropagation();
+                const res = await fetch(`/api/attendance/${r.id}`, {
+                  method: "DELETE",
+                  credentials: "include",
+                });
+                if (res.ok) window.location.reload();
+              }}
+            >
+              Delete
+            </Button>
+          ) : null}
         </div>
       ),
     },
@@ -464,6 +483,7 @@ export function AttendanceOverviewWorkspace({
                   <Settings2 className="size-4" />
                   Policy & Holidays
                 </Button>
+                <GlobalExportButtons filename="attendance-overview" />
                 <Button size="sm" onClick={() => openManualForRecord()}>
                   <Plus className="size-4" />
                   Manual Entry

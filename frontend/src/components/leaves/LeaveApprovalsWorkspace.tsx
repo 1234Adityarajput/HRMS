@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { GlobalExportButtons } from "@/components/shared/GlobalExportButtons";
 import {
   Dialog,
   DialogContent,
@@ -320,6 +321,22 @@ export function LeaveApprovalsWorkspace({
             title="Inspect balance & team overlaps"
           >
             <Eye className="size-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+            onClick={async (e) => {
+              e.stopPropagation();
+              const res = await fetch(`/api/leaves/${a.id}`, {
+                method: "DELETE",
+                credentials: "include",
+              });
+              if (res.ok) window.location.reload();
+            }}
+          >
+            Delete
           </Button>
           {a.status === "PENDING" ? (
             <>
