@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, RotateCcw } from "lucide-react";
+import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -246,6 +246,21 @@ export default function AssetsPage() {
                       <span className="rounded bg-muted px-2 py-0.5 text-xs">
                         {a.status}
                       </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={async () => {
+                          const res = await fetch(`/api/assets/${a.id}`, {
+                            method: "DELETE",
+                            credentials: "include",
+                          });
+                          if (res.ok) await loadData();
+                        }}
+                        title="Delete asset"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                       {activeAlloc && (
                         <Button
                           size="sm"

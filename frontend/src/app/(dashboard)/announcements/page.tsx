@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Eye, Plus } from "lucide-react";
+import { Check, Eye, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -216,6 +216,21 @@ export default function AnnouncementsPage() {
                           Acknowledge ({a._count?.acknowledgements ?? 0})
                         </Button>
                       )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={async () => {
+                          const res = await fetch(`/api/announcements/${a.id}`, {
+                            method: "DELETE",
+                            credentials: "include",
+                          });
+                          if (res.ok) await loadData();
+                        }}
+                        title="Delete announcement"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
                   <p className="text-muted-foreground">{a.content}</p>

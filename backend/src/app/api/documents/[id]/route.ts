@@ -1,0 +1,28 @@
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import { requireApiAuth } from "@/middleware/auth-guard";
+import { apiError, apiSuccess } from "@/utils/api-response";
+import { ForbiddenError, NotFoundError } from "@/utils/errors";
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const actor = await requireApiAuth();
+    const { id } = await context.params;
+    const doc = await prisma.employeeDocument.findUnique({
+      where: { id },
+      select: { id: true, employeeId: true },
+    });
+    if (!doc) throw new NotFoundError("Document not found.");
+    const isPrivileged = actor.role === "ADMIN" || actor.role === "MANAGER";
+    if (!isPrivileged && doc.employeeId !== actor.employeeId) {
+      throw new ForbiddenError("You cannot delete this document.");
+    }
+    await prisma.employeeDocument.delete({ where: { id } });
+    return apiSuccess({ deleted: true, id }, { message: "Document deleted" });
+  } catch (error) {
+    return apiError(error);
+  }
+}

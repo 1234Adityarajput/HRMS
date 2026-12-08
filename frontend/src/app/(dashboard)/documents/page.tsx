@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -156,23 +156,40 @@ export default function DocumentsPage() {
                         {d.category?.name} · {d.status}
                       </p>
                     </div>
-                    {d.status === "PENDING_VERIFICATION" && (
-                      <div className="flex gap-1">
-                        <Button
-                          size="sm"
-                          onClick={() => void handleVerify(d.id, "VERIFIED")}
-                        >
-                          <Check className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => void handleVerify(d.id, "REJECTED")}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1">
+                      {d.status === "PENDING_VERIFICATION" && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => void handleVerify(d.id, "VERIFIED")}
+                          >
+                            <Check className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => void handleVerify(d.id, "REJECTED")}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={async () => {
+                          const res = await fetch(`/api/documents/${d.id}`, {
+                            method: "DELETE",
+                            credentials: "include",
+                          });
+                          if (res.ok) await loadData();
+                        }}
+                        title="Delete document"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, LogOut, Plus, X } from "lucide-react";
+import { Check, LogOut, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -229,6 +229,21 @@ export default function ExitManagementPage() {
                           </Button>
                         </>
                       )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={async () => {
+                          const res = await fetch(`/api/exit/resignations/${r.id}`, {
+                            method: "DELETE",
+                            credentials: "include",
+                          });
+                          if (res.ok) await loadData();
+                        }}
+                        title="Delete resignation"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                       {r.status === "HR_APPROVED" && (
                         <Button
                           size="sm"
