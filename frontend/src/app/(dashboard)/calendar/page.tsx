@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarPlus, Check } from "lucide-react";
+import { CalendarPlus, Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -101,6 +101,22 @@ export default function CompanyCalendarPage() {
     }
     setHolidayName("");
     await loadData();
+  };
+
+  const handleDeleteHoliday = async (id: string) => {
+    const res = await fetch(`/api/attendance/holidays/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (res.ok) await loadData();
+  };
+
+  const handleDeleteEvent = async (id: string) => {
+    const res = await fetch(`/api/calendar/events/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (res.ok) await loadData();
   };
 
   return (
@@ -267,16 +283,27 @@ export default function CompanyCalendarPage() {
                       {h.isOptional ? "Optional" : "Mandatory"}
                     </p>
                   </div>
-                  {h.isOptional && (
+                  <div className="flex items-center gap-2">
+                    {h.isOptional && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void handleSelectOptional(h.id)}
+                      >
+                        <Check className="mr-1 h-3 w-3" />
+                        Select
+                      </Button>
+                    )}
                     <Button
                       size="sm"
-                      variant="outline"
-                      onClick={() => void handleSelectOptional(h.id)}
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => void handleDeleteHoliday(h.id)}
+                      title="Delete holiday"
                     >
-                      <Check className="mr-1 h-3 w-3" />
-                      Select
+                      <Trash2 className="h-4 w-4" />
                     </Button>
-                  )}
+                  </div>
                 </div>
               ))
             )}
@@ -303,15 +330,26 @@ export default function CompanyCalendarPage() {
                       {ev._count?.registrations ?? 0} registered
                     </p>
                   </div>
-                  {ev.requiresRegistration && (
+                  <div className="flex items-center gap-2">
+                    {ev.requiresRegistration && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void handleRegister(ev.id)}
+                      >
+                        Register
+                      </Button>
+                    )}
                     <Button
                       size="sm"
-                      variant="outline"
-                      onClick={() => void handleRegister(ev.id)}
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => void handleDeleteEvent(ev.id)}
+                      title="Delete event"
                     >
-                      Register
+                      <Trash2 className="h-4 w-4" />
                     </Button>
-                  )}
+                  </div>
                 </div>
               ))
             )}
