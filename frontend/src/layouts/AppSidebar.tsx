@@ -228,9 +228,11 @@ export function AppSidebar({
           href="/dashboard"
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-xs">
-            HR
-          </div>
+          <img
+            src="/images/company-logo.jpg"
+            alt="Black Grapes Softtech"
+            className="size-9 shrink-0 rounded-full object-cover shadow-xs"
+          />
           {!collapsed && (
             <div className="min-w-0">
               <p className="truncate text-sm font-bold tracking-tight text-foreground">

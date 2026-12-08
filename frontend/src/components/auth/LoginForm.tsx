@@ -64,9 +64,11 @@ export function LoginForm() {
     <Card className="w-full max-w-md border-border/90 shadow-[var(--shadow-enterprise-lg)]">
       <CardHeader className="space-y-2 pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-xs">
-            HR
-          </div>
+          <img
+            src="/images/company-logo.jpg"
+            alt="Black Grapes Softtech"
+            className="size-10 shrink-0 rounded-full object-cover shadow-xs"
+          />
           <div>
             <CardTitle className="text-xl">Enterprise HRMS</CardTitle>
             <CardDescription>
