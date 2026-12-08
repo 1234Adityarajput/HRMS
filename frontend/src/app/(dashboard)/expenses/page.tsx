@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, DollarSign, Plus, X } from "lucide-react";
+import { Check, DollarSign, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -289,6 +289,21 @@ export default function ExpensesPage() {
                     <span className="rounded bg-muted px-2 py-0.5 text-xs">
                       {c.status}
                     </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive"
+                      title="Delete claim"
+                      onClick={async () => {
+                        const res = await fetch(`/api/expenses/${c.id}`, {
+                          method: "DELETE",
+                          credentials: "include",
+                        });
+                        if (res.ok) await loadData();
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                     {c.status === "SUBMITTED" && (
                       <>
                         <Button

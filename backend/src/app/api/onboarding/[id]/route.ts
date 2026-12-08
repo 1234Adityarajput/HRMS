@@ -17,3 +17,22 @@ export async function GET(
     return apiError(error);
   }
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { requireApiAuth } = await import("@/middleware/auth-guard");
+    const actor = await requireApiAuth();
+    if (actor.role !== "ADMIN" && actor.role !== "MANAGER") {
+      return apiError(new Error("Forbidden: Admin or Manager access required"));
+    }
+    const { id } = await context.params;
+    const { prisma } = await import("@/lib/db/prisma");
+    await prisma.employeeOnboarding.delete({ where: { id } });
+    return apiSuccess({ deleted: true, id }, { message: "Onboarding record deleted" });
+  } catch (error) {
+    return apiError(error);
+  }
+}

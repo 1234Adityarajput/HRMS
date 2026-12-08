@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -217,9 +217,26 @@ export default function ProjectsListPage() {
                       </Link>
                     </CardTitle>
                   </div>
-                  <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium">
-                    {project.status}
-                  </span>
+                  <div className="flex items-center gap-1">
+                    <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium">
+                      {project.status}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive"
+                      title="Delete project"
+                      onClick={async () => {
+                        const res = await fetch(`/api/projects/${project.id}`, {
+                          method: "DELETE",
+                          credentials: "include",
+                        });
+                        if (res.ok) window.location.reload();
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-muted-foreground">
