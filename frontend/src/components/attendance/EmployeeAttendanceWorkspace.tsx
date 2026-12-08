@@ -196,7 +196,7 @@ export function EmployeeAttendanceWorkspace({
   const attendance = todayData?.attendance ?? null;
   const shift = todayData?.shift ?? null;
   const activeBreak = todayData?.activeBreak ?? null;
-  const tz = todayData?.timezone ?? "UTC";
+  const tz = todayData?.timezone ?? "Asia/Kolkata";
 
   const hasCheckedIn = Boolean(attendance?.checkInTime);
   const hasCheckedOut = Boolean(attendance?.checkOutTime);
