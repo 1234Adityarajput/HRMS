@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { GlobalExportButtons } from "@/components/shared/GlobalExportButtons";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -328,13 +327,10 @@ export function EmployeesWorkspace({ user }: { user: AuthenticatedUser }) {
         }
         actions={
           isAdmin && (
-            <div className="flex flex-wrap items-center gap-2">
-              <GlobalExportButtons filename="employees" />
-              <Button type="button" onClick={() => setAddOpen(true)}>
-                <Plus className="size-4" />
-                Add Employee
-              </Button>
-            </div>
+            <Button type="button" onClick={() => setAddOpen(true)}>
+              <Plus className="size-4" />
+              Add Employee
+            </Button>
           )
         }
       />
