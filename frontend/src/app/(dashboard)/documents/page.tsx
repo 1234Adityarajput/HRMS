@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Trash2, Upload, X } from "lucide-react";
+import { Check, Download, Eye, Printer, Trash2, Upload, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -82,12 +88,18 @@ export default function DocumentsPage() {
   const [docTitle, setDocTitle] = useState("");
   const [docCategory, setDocCategory] = useState("Identity Proof");
   const [docFileName, setDocFileName] = useState("");
+  const [docFileDataUrl, setDocFileDataUrl] = useState("");
   const [docError, setDocError] = useState<string | null>(null);
 
   const [companyTitle, setCompanyTitle] = useState("");
   const [companyCategory, setCompanyCategory] = useState("HR Policy");
   const [companyFileName, setCompanyFileName] = useState("");
   const [companyError, setCompanyError] = useState<string | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<{
+    title: string;
+    fileUrl: string;
+    fileName?: string;
+  } | null>(null);
 
   const handleUploadDoc = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +113,9 @@ export default function DocumentsPage() {
         title: docTitle.trim(),
         categoryName: docCategory.trim() || "Identity Proof",
         fileName: docFileName.trim() || `${docTitle.trim()}.pdf`,
-        fileUrl: `/storage/documents/${encodeURIComponent(docFileName.trim() || docTitle.trim())}.pdf`,
+        fileUrl:
+          docFileDataUrl ||
+          `/storage/documents/${encodeURIComponent(docFileName.trim() || docTitle.trim())}.pdf`,
       }),
     });
     const json = await res.json();
@@ -111,6 +125,7 @@ export default function DocumentsPage() {
     }
     setDocTitle("");
     setDocFileName("");
+    setDocFileDataUrl("");
     await loadData();
   };
 
@@ -220,7 +235,16 @@ export default function DocumentsPage() {
               className="rounded-md border bg-background px-3 py-1.5 text-sm"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) setDocFileName(f.name);
+                if (f) {
+                  setDocFileName(f.name);
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === "string") {
+                      setDocFileDataUrl(reader.result);
+                    }
+                  };
+                  reader.readAsDataURL(f);
+                }
               }}
             />
             <Button type="submit" className="w-fit">
@@ -296,6 +320,22 @@ export default function DocumentsPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
+                      {(d as { fileUrl?: string }).fileUrl && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          title="View document"
+                          onClick={() =>
+                            setPreviewDoc({
+                              title: d.title,
+                              fileUrl: (d as { fileUrl?: string }).fileUrl ?? "",
+                              fileName: (d as { fileName?: string }).fileName,
+                            })
+                          }
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      )}
                       {d.status === "PENDING_VERIFICATION" && (
                         <>
                           <Button
@@ -379,6 +419,52 @@ export default function DocumentsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={!!previewDoc} onOpenChange={(open) => !open && setPreviewDoc(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{previewDoc?.title ?? "Document Preview"}</DialogTitle>
+          </DialogHeader>
+          {previewDoc?.fileUrl && (
+            <div className="space-y-4">
+              <div className="max-h-[65vh] overflow-auto rounded-lg border bg-muted/20 p-2">
+                {previewDoc.fileUrl.startsWith("data:image/") ||
+                /\.(png|jpe?g|webp|gif)$/i.test(previewDoc.fileUrl) ? (
+                  <img
+                    src={previewDoc.fileUrl}
+                    alt={previewDoc.title}
+                    className="mx-auto max-h-[60vh] object-contain"
+                  />
+                ) : (
+                  <iframe
+                    src={previewDoc.fileUrl}
+                    title={previewDoc.title}
+                    className="h-[60vh] w-full rounded"
+                  />
+                )}
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => window.print()}
+                >
+                  <Printer className="mr-1.5 h-4 w-4" />
+                  Print
+                </Button>
+                <a
+                  href={previewDoc.fileUrl}
+                  download={previewDoc.fileName || `${previewDoc.title}.pdf`}
+                  className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  <Download className="mr-1.5 h-4 w-4" />
+                  Download
+                </a>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
