@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Trash2, X } from "lucide-react";
+import { Check, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -79,6 +79,66 @@ export default function DocumentsPage() {
     return <ErrorState description={error} onRetry={() => void loadData()} />;
   }
 
+  const [docTitle, setDocTitle] = useState("");
+  const [docCategory, setDocCategory] = useState("Identity Proof");
+  const [docFileName, setDocFileName] = useState("");
+  const [docError, setDocError] = useState<string | null>(null);
+
+  const [companyTitle, setCompanyTitle] = useState("");
+  const [companyCategory, setCompanyCategory] = useState("HR Policy");
+  const [companyFileName, setCompanyFileName] = useState("");
+  const [companyError, setCompanyError] = useState<string | null>(null);
+
+  const handleUploadDoc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!docTitle.trim()) return;
+    setDocError(null);
+    const res = await fetch("/api/documents/employee", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: docTitle.trim(),
+        categoryName: docCategory.trim() || "Identity Proof",
+        fileName: docFileName.trim() || `${docTitle.trim()}.pdf`,
+        fileUrl: `/storage/documents/${encodeURIComponent(docFileName.trim() || docTitle.trim())}.pdf`,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+      setDocError(json?.error?.message ?? "Failed to upload document");
+      return;
+    }
+    setDocTitle("");
+    setDocFileName("");
+    await loadData();
+  };
+
+  const handlePublishCompanyDoc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!companyTitle.trim()) return;
+    setCompanyError(null);
+    const res = await fetch("/api/documents/company", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: companyTitle.trim(),
+        category: companyCategory.trim() || "HR Policy",
+        fileUrl: `/storage/company/${encodeURIComponent(companyFileName.trim() || companyTitle.trim())}.pdf`,
+        requiresAck: true,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+      setCompanyError(json?.error?.message ?? "Failed to publish company document");
+      return;
+    }
+    setCompanyTitle("");
+    setCompanyFileName("");
+    await loadData();
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -131,6 +191,82 @@ export default function DocumentsPage() {
           </Card>
         </div>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Upload My Document</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {docError && (
+            <p className="mb-3 text-sm text-destructive">{docError}</p>
+          )}
+          <form onSubmit={handleUploadDoc} className="grid gap-3 md:grid-cols-4">
+            <input
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              placeholder="Document Title (e.g. PAN Card)"
+              value={docTitle}
+              onChange={(e) => setDocTitle(e.target.value)}
+              required
+            />
+            <input
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              placeholder="Category (e.g. Identity Proof)"
+              value={docCategory}
+              onChange={(e) => setDocCategory(e.target.value)}
+            />
+            <input
+              type="file"
+              className="rounded-md border bg-background px-3 py-1.5 text-sm"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setDocFileName(f.name);
+              }}
+            />
+            <Button type="submit" className="w-fit">
+              <Upload className="mr-1.5 h-4 w-4" />
+              Upload Document
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Publish Company Document / Policy</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {companyError && (
+            <p className="mb-3 text-sm text-destructive">{companyError}</p>
+          )}
+          <form onSubmit={handlePublishCompanyDoc} className="grid gap-3 md:grid-cols-4">
+            <input
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              placeholder="Policy Title (e.g. Leave Policy 2026)"
+              value={companyTitle}
+              onChange={(e) => setCompanyTitle(e.target.value)}
+              required
+            />
+            <input
+              className="rounded-md border bg-background px-3 py-2 text-sm"
+              placeholder="Category (e.g. HR Policy)"
+              value={companyCategory}
+              onChange={(e) => setCompanyCategory(e.target.value)}
+            />
+            <input
+              type="file"
+              className="rounded-md border bg-background px-3 py-1.5 text-sm"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setCompanyFileName(f.name);
+              }}
+            />
+            <Button type="submit" className="w-fit">
+              <Upload className="mr-1.5 h-4 w-4" />
+              Publish Policy
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

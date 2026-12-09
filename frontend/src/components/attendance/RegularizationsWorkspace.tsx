@@ -201,7 +201,30 @@ export function RegularizationsWorkspace({
             ),
           },
         ]
-      : []),
+      : [
+          {
+            key: "deleteAction",
+            header: "Actions",
+            cell: (r: RegularizationItem) =>
+              r.status === "PENDING" ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive hover:text-destructive"
+                  onClick={async () => {
+                    const res = await fetch(`/api/regularizations/${r.id}`, {
+                      method: "DELETE",
+                      credentials: "include",
+                    });
+                    if (res.ok) window.location.reload();
+                  }}
+                >
+                  Delete
+                </Button>
+              ) : null,
+          },
+        ]),
     {
       key: "attendanceDate",
       header: "Date",
@@ -307,7 +330,30 @@ export function RegularizationsWorkspace({
               ),
           },
         ]
-      : []),
+      : [
+          {
+            key: "deleteAction",
+            header: "Actions",
+            cell: (r: RegularizationItem) =>
+              r.status === "PENDING" ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive hover:text-destructive"
+                  onClick={async () => {
+                    const res = await fetch(`/api/regularizations/${r.id}`, {
+                      method: "DELETE",
+                      credentials: "include",
+                    });
+                    if (res.ok) window.location.reload();
+                  }}
+                >
+                  Delete
+                </Button>
+              ) : null,
+          },
+        ]),
   ];
 
   return (

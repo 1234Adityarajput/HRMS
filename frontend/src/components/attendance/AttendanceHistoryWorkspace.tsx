@@ -199,16 +199,33 @@ export function AttendanceHistoryWorkspace({
       header: "",
       className: "text-right",
       cell: (r) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedRecord(r);
-          }}
-        >
-          <Eye className="size-4" />
-        </Button>
+        <div className="flex items-center justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedRecord(r);
+            }}
+          >
+            <Eye className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+            onClick={async (e) => {
+              e.stopPropagation();
+              const res = await fetch(`/api/attendance/${r.id}`, {
+                method: "DELETE",
+                credentials: "include",
+              });
+              if (res.ok) window.location.reload();
+            }}
+          >
+            Delete
+          </Button>
+        </div>
       ),
     },
   ];
