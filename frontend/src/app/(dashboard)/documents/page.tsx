@@ -38,25 +38,44 @@ export default function DocumentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [docTitle, setDocTitle] = useState("");
+  const [docCategory, setDocCategory] = useState("Identity Proof");
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docError, setDocError] = useState<string | null>(null);
+
+  const [companyTitle, setCompanyTitle] = useState("");
+  const [companyCategory, setCompanyCategory] = useState("HR Policy");
+  const [companyFile, setCompanyFile] = useState<File | null>(null);
+  const [companyError, setCompanyError] = useState<string | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<{
+    title: string;
+    fileUrl: string;
+    fileName?: string;
+  } | null>(null);
+
   const loadData = async () => {
     setLoading(true);
     setError(null);
-    const [dashRes, empRes, compRes, certRes] = await Promise.all([
-      fetchDocumentsDashboard(),
-      fetchEmployeeDocuments(),
-      fetchCompanyDocuments(),
-      fetchIssuedCertificates(),
-    ]);
-    if (!empRes.success) {
-      setError(empRes.error.message);
+    try {
+      const [dashRes, empRes, compRes, certRes] = await Promise.all([
+        fetchDocumentsDashboard(),
+        fetchEmployeeDocuments(),
+        fetchCompanyDocuments(),
+        fetchIssuedCertificates(),
+      ]);
+      if (!empRes.success) {
+        setError(empRes.error.message);
+        return;
+      }
+      setEmpDocs(empRes.data);
+      if (dashRes.success) setDashboard(dashRes.data);
+      if (compRes.success) setCompanyDocs(compRes.data);
+      if (certRes.success) setCerts(certRes.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load documents");
+    } finally {
       setLoading(false);
-      return;
     }
-    setEmpDocs(empRes.data);
-    if (dashRes.success) setDashboard(dashRes.data);
-    if (compRes.success) setCompanyDocs(compRes.data);
-    if (certRes.success) setCerts(certRes.data);
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -75,30 +94,9 @@ export default function DocumentsPage() {
     else void loadData();
   };
 
-  const handleAck = async (id: string) => {
-    const res = await acknowledgeCompanyDocument(id);
-    if (!res.success) setError(res.error.message);
-    else void loadData();
-  };
-
   if (error) {
     return <ErrorState description={error} onRetry={() => void loadData()} />;
   }
-
-  const [docTitle, setDocTitle] = useState("");
-  const [docCategory, setDocCategory] = useState("Identity Proof");
-  const [docFile, setDocFile] = useState<File | null>(null);
-  const [docError, setDocError] = useState<string | null>(null);
-
-  const [companyTitle, setCompanyTitle] = useState("");
-  const [companyCategory, setCompanyCategory] = useState("HR Policy");
-  const [companyFile, setCompanyFile] = useState<File | null>(null);
-  const [companyError, setCompanyError] = useState<string | null>(null);
-  const [previewDoc, setPreviewDoc] = useState<{
-    title: string;
-    fileUrl: string;
-    fileName?: string;
-  } | null>(null);
 
   const readFileAsDataUrl = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -308,7 +306,7 @@ export default function DocumentsPage() {
             <CardTitle>Employee Documents ({empDocs.length})</CardTitle>
           </CardHeader>
           <CardContent>
-            {loading ? (
+            {loading && empDocs.length === 0 ? (
               <p className="text-sm text-muted-foreground">Loading...</p>
             ) : empDocs.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -402,15 +400,49 @@ export default function DocumentsPage() {
                     </p>
                     <p className="text-xs text-muted-foreground">{c.category}</p>
                   </div>
-                  {c.requiresAck && (
+                  <div className="flex items-center gap-1">
+                    {(c as { fileUrl?: string }).fileUrl && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          title="View company document"
+                          onClick={() =>
+                            setPreviewDoc({
+                              title: c.title,
+                              fileUrl: (c as { fileUrl?: string }).fileUrl ?? "",
+                              fileName: (c as { fileName?: string }).fileName,
+                            })
+                          }
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <a
+                          href={(c as { fileUrl?: string }).fileUrl}
+                          download={(c as { fileName?: string }).fileName || `${c.title}.pdf`}
+                          title="Download company document"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-muted"
+                        >
+                          <Download className="h-4 w-4" />
+                        </a>
+                      </>
+                    )}
                     <Button
                       size="sm"
-                      variant="outline"
-                      onClick={() => void handleAck(c.id)}
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive"
+                      title="Delete company document"
+                      onClick={async () => {
+                        const res = await fetch(`/api/documents/company/${c.id}`, {
+                          method: "DELETE",
+                          credentials: "include",
+                        });
+                        if (res.ok) await loadData();
+                      }}
                     >
-                      Acknowledge
+                      <Trash2 className="h-4 w-4" />
                     </Button>
-                  )}
+                  </div>
                 </div>
               ))}
             </div>
