@@ -365,11 +365,17 @@ export default function DocumentsPage() {
                         variant="ghost"
                         className="text-destructive hover:text-destructive"
                         onClick={async () => {
+                          setDocError(null);
                           const res = await fetch(`/api/documents/${d.id}`, {
                             method: "DELETE",
                             credentials: "include",
                           });
-                          if (res.ok) await loadData();
+                          if (res.ok) {
+                            setEmpDocs((prev) => prev.filter((item) => item.id !== d.id));
+                          } else {
+                            const j = await res.json().catch(() => null);
+                            setDocError(j?.error?.message ?? "Failed to delete document");
+                          }
                         }}
                         title="Delete document"
                       >
@@ -433,11 +439,17 @@ export default function DocumentsPage() {
                       className="text-destructive hover:text-destructive"
                       title="Delete company document"
                       onClick={async () => {
+                        setCompanyError(null);
                         const res = await fetch(`/api/documents/company/${c.id}`, {
                           method: "DELETE",
                           credentials: "include",
                         });
-                        if (res.ok) await loadData();
+                        if (res.ok) {
+                          setCompanyDocs((prev) => prev.filter((item) => item.id !== c.id));
+                        } else {
+                          const j = await res.json().catch(() => null);
+                          setCompanyError(j?.error?.message ?? "Failed to delete policy");
+                        }
                       }}
                     >
                       <Trash2 className="h-4 w-4" />
