@@ -12,7 +12,7 @@ export const uploadEmployeeDocumentSchema = z.object({
   title: z.string().trim().min(2).max(200),
   referenceNumber: z.string().trim().max(100).optional().nullable(),
   fileName: z.string().trim().min(1).max(255),
-  fileUrl: z.string().trim().min(1).max(2000),
+  fileUrl: z.string().trim().min(1).max(15_000_000),
   issueDate: z.string().optional().nullable(),
   expiryDate: z.string().optional().nullable(),
 });
@@ -27,7 +27,7 @@ export const createCompanyDocumentSchema = z.object({
   category: z.string().trim().min(2).max(100),
   description: z.string().trim().max(3000).optional().nullable(),
   fileName: z.string().trim().min(1).max(255),
-  fileUrl: z.string().trim().min(1).max(2000),
+  fileUrl: z.string().trim().min(1).max(15_000_000),
   requiresAck: z.boolean().default(false),
 });
 

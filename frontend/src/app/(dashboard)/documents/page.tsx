@@ -87,13 +87,12 @@ export default function DocumentsPage() {
 
   const [docTitle, setDocTitle] = useState("");
   const [docCategory, setDocCategory] = useState("Identity Proof");
-  const [docFileName, setDocFileName] = useState("");
-  const [docFileDataUrl, setDocFileDataUrl] = useState("");
+  const [docFile, setDocFile] = useState<File | null>(null);
   const [docError, setDocError] = useState<string | null>(null);
 
   const [companyTitle, setCompanyTitle] = useState("");
   const [companyCategory, setCompanyCategory] = useState("HR Policy");
-  const [companyFileName, setCompanyFileName] = useState("");
+  const [companyFile, setCompanyFile] = useState<File | null>(null);
   const [companyError, setCompanyError] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<{
     title: string;
@@ -101,10 +100,23 @@ export default function DocumentsPage() {
     fileName?: string;
   } | null>(null);
 
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => reject(new Error("Failed to read file"));
+      reader.readAsDataURL(file);
+    });
+
   const handleUploadDoc = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docTitle.trim()) return;
     setDocError(null);
+    if (!docFile) {
+      setDocError("Please choose a file (PDF, PNG, JPG) to upload.");
+      return;
+    }
+    const dataUrl = await readFileAsDataUrl(docFile);
     const res = await fetch("/api/documents/employee", {
       method: "POST",
       credentials: "include",
@@ -112,10 +124,8 @@ export default function DocumentsPage() {
       body: JSON.stringify({
         title: docTitle.trim(),
         categoryName: docCategory.trim() || "Identity Proof",
-        fileName: docFileName.trim() || `${docTitle.trim()}.pdf`,
-        fileUrl:
-          docFileDataUrl ||
-          `/storage/documents/${encodeURIComponent(docFileName.trim() || docTitle.trim())}.pdf`,
+        fileName: docFile.name,
+        fileUrl: dataUrl,
       }),
     });
     const json = await res.json();
@@ -124,8 +134,7 @@ export default function DocumentsPage() {
       return;
     }
     setDocTitle("");
-    setDocFileName("");
-    setDocFileDataUrl("");
+    setDocFile(null);
     await loadData();
   };
 
@@ -133,6 +142,11 @@ export default function DocumentsPage() {
     e.preventDefault();
     if (!companyTitle.trim()) return;
     setCompanyError(null);
+    if (!companyFile) {
+      setCompanyError("Please choose a file (PDF, PNG, JPG) to publish.");
+      return;
+    }
+    const dataUrl = await readFileAsDataUrl(companyFile);
     const res = await fetch("/api/documents/company", {
       method: "POST",
       credentials: "include",
@@ -140,8 +154,8 @@ export default function DocumentsPage() {
       body: JSON.stringify({
         title: companyTitle.trim(),
         category: companyCategory.trim() || "HR Policy",
-        fileName: companyFileName.trim() || `${companyTitle.trim()}.pdf`,
-        fileUrl: `/storage/company/${encodeURIComponent(companyFileName.trim() || companyTitle.trim())}.pdf`,
+        fileName: companyFile.name,
+        fileUrl: dataUrl,
         requiresAck: true,
       }),
     });
@@ -151,7 +165,7 @@ export default function DocumentsPage() {
       return;
     }
     setCompanyTitle("");
-    setCompanyFileName("");
+    setCompanyFile(null);
     await loadData();
   };
 
@@ -232,20 +246,13 @@ export default function DocumentsPage() {
             />
             <input
               type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp"
               className="rounded-md border bg-background px-3 py-1.5 text-sm"
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) {
-                  setDocFileName(f.name);
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    if (typeof reader.result === "string") {
-                      setDocFileDataUrl(reader.result);
-                    }
-                  };
-                  reader.readAsDataURL(f);
-                }
+                const f = e.target.files?.[0] ?? null;
+                setDocFile(f);
               }}
+              required
             />
             <Button type="submit" className="w-fit">
               <Upload className="mr-1.5 h-4 w-4" />
@@ -279,11 +286,13 @@ export default function DocumentsPage() {
             />
             <input
               type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp"
               className="rounded-md border bg-background px-3 py-1.5 text-sm"
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) setCompanyFileName(f.name);
+                const f = e.target.files?.[0] ?? null;
+                setCompanyFile(f);
               }}
+              required
             />
             <Button type="submit" className="w-fit">
               <Upload className="mr-1.5 h-4 w-4" />
@@ -435,6 +444,17 @@ export default function DocumentsPage() {
                     alt={previewDoc.title}
                     className="mx-auto max-h-[60vh] object-contain"
                   />
+                ) : previewDoc.fileUrl.startsWith("data:application/pdf") ? (
+                  <iframe
+                    src={previewDoc.fileUrl}
+                    title={previewDoc.title}
+                    className="h-[60vh] w-full rounded"
+                  />
+                ) : previewDoc.fileUrl.startsWith("/storage/") ? (
+                  <div className="flex h-48 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+                    <p>This record was created before real file storage was enabled.</p>
+                    <p>Delete and re-upload the file to view it in the popup.</p>
+                  </div>
                 ) : (
                   <iframe
                     src={previewDoc.fileUrl}
