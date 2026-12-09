@@ -7,7 +7,8 @@ export const createDocumentCategorySchema = z.object({
 });
 
 export const uploadEmployeeDocumentSchema = z.object({
-  categoryId: z.string().uuid(),
+  categoryId: z.string().uuid().optional(),
+  categoryName: z.string().trim().min(2).max(120).optional(),
   title: z.string().trim().min(2).max(200),
   referenceNumber: z.string().trim().max(100).optional().nullable(),
   fileName: z.string().trim().min(1).max(255),

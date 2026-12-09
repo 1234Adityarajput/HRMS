@@ -23,7 +23,24 @@ export async function POST(request: NextRequest) {
     const actor = await requireApiPermission(PERMISSIONS.DOCUMENT_SELF);
     const body = await request.json();
     const parsed = uploadEmployeeDocumentSchema.parse(body);
-    const doc = await uploadEmployeeDocument(actor, parsed);
+    let categoryId = parsed.categoryId;
+    if (!categoryId) {
+      const { prisma } = await import("@/lib/db/prisma");
+      const { getPrimaryCompany } = await import("@/repositories/company.repository");
+      const company = await getPrimaryCompany();
+      if (!company) throw new Error("Company not found");
+      const catName = parsed.categoryName || "Identity Proof";
+      const existingCat = await prisma.documentCategory.findFirst({
+        where: { companyId: company.id, name: catName },
+      });
+      const cat =
+        existingCat ??
+        (await prisma.documentCategory.create({
+          data: { companyId: company.id, name: catName },
+        }));
+      categoryId = cat.id;
+    }
+    const doc = await uploadEmployeeDocument(actor, { ...parsed, categoryId });
     return apiSuccess(doc, { status: 201 });
   } catch (error) {
     return apiError(error);

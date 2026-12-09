@@ -125,6 +125,7 @@ export default function DocumentsPage() {
       body: JSON.stringify({
         title: companyTitle.trim(),
         category: companyCategory.trim() || "HR Policy",
+        fileName: companyFileName.trim() || `${companyTitle.trim()}.pdf`,
         fileUrl: `/storage/company/${encodeURIComponent(companyFileName.trim() || companyTitle.trim())}.pdf`,
         requiresAck: true,
       }),
