@@ -235,10 +235,10 @@ export function AppSidebar({
           />
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-tight text-foreground">
+              <p className="truncate text-sm font-bold tracking-tight text-[#D6B66F]">
                 Enterprise HRMS
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-[11px] text-[#A8A29E]">
                 People Operations
               </p>
             </div>
