@@ -368,8 +368,29 @@ const ADMIN_NAV: NavGroupConfig[] = [
     },
 ];
 
+const SUPER_ADMIN_NAV: NavGroupConfig[] = ADMIN_NAV.map((group) =>
+  group.label === "Governance & Reports"
+    ? {
+        ...group,
+        items: [
+          ...group.items,
+          {
+            id: "user-credentials",
+            label: "User Credentials",
+            href: "/super-admin/credentials",
+            icon: "ShieldCheck",
+            status: "active",
+            group: "Governance & Reports",
+            description:
+              "Manage all system logins, roles, and reset passwords across every role",
+          },
+        ],
+      }
+    : group
+);
+
 export const ROLE_NAVIGATION: RoleNavigationMap = {
-  SUPER_ADMIN: ADMIN_NAV,
+  SUPER_ADMIN: SUPER_ADMIN_NAV,
   ADMIN: ADMIN_NAV,
   HR: ADMIN_NAV,
   MANAGER: [

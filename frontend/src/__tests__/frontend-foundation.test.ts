@@ -72,9 +72,11 @@ describe("Frontend role-based navigation configuration", () => {
       "settings",
     ]);
 
-    expect(getNavigationForRole("SUPER_ADMIN")).toEqual(
-      getNavigationForRole("ADMIN")
-    );
+    const superAdminActive = getNavigationForRole("SUPER_ADMIN")
+      .flatMap((g) => g.items)
+      .filter((i) => i.status === "active")
+      .map((i) => i.id);
+    expect(superAdminActive).toEqual([...adminActive, "user-credentials"]);
     expect(getNavigationForRole("HR")).toEqual(getNavigationForRole("ADMIN"));
 
     expect(
