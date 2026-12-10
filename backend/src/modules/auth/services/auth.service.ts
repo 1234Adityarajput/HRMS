@@ -6,6 +6,7 @@ import {
   verifyPassword,
 } from "@/lib/auth/password";
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginCredentialsSchema,
   resetPasswordSchema,
@@ -19,7 +20,7 @@ import {
   findUserForAuthentication,
   updateUserLastLogin,
 } from "@/repositories/user.repository";
-import { BadRequestError } from "@/utils/errors";
+import { BadRequestError, UnauthorizedError } from "@/utils/errors";
 import { AUTH_RATE_LIMIT, rateLimiter } from "@/utils/rate-limit";
 import type { AuthenticatedUser } from "@/types/auth";
 
@@ -205,6 +206,54 @@ export async function requestPasswordReset(
   });
 
   return { accepted: true };
+}
+
+export async function changePasswordWithVerification(
+  rawInput: unknown,
+  meta: RequestMetadata = {}
+): Promise<{ changed: true }> {
+  const parsed = changePasswordSchema.parse(rawInput);
+
+  const rateKey = `auth:change:${parsed.email}:${meta.ipAddress ?? "unknown"}`;
+  rateLimiter.assertAllowed(rateKey, AUTH_RATE_LIMIT);
+
+  const user = await findUserForAuthentication(parsed.email);
+  if (!user || user.status !== "ACTIVE") {
+    throw new UnauthorizedError("Invalid work email or current password.");
+  }
+
+  const oldValid = await verifyPassword(parsed.oldPassword, user.passwordHash);
+  if (!oldValid) {
+    throw new UnauthorizedError("Current password is incorrect.");
+  }
+
+  const newHash = await hashPassword(parsed.newPassword);
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash: newHash,
+        mustChangePassword: false,
+        passwordChangedAt: new Date(),
+      },
+    }),
+    prisma.auditLog.create({
+      data: {
+        actorUserId: user.id,
+        actorEmail: user.email,
+        actorRole: user.role.code,
+        action: "PASSWORD_RESET_COMPLETE",
+        entityType: "User",
+        entityId: user.id,
+        summary: `User ${user.email} (${user.role.code}) changed their password`,
+        ipAddress: meta.ipAddress ?? null,
+        userAgent: meta.userAgent ?? null,
+      },
+    }),
+  ]);
+
+  return { changed: true };
 }
 
 export async function completePasswordReset(

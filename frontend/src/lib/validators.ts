@@ -33,6 +33,22 @@ export const resetPasswordFormSchema = z
     path: ["confirmPassword"],
   });
 
+export const changePasswordFormSchema = z
+  .object({
+    email: z.string().trim().email("Enter a valid work email address"),
+    oldPassword: z.string().min(1, "Current password is required"),
+    newPassword: passwordPolicySchema,
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New password and confirm password do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.oldPassword !== data.newPassword, {
+    message: "New password must be different from current password",
+    path: ["newPassword"],
+  });
+
 export const initialSetupFormSchema = z.object({
   setupToken: z.string().min(8, "Enter INITIAL_SETUP_TOKEN from backend .env"),
   companyName: z.string().trim().min(2, "Company name is required").max(150),

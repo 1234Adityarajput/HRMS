@@ -6,6 +6,7 @@ import {
   assertPermission,
 } from "@/lib/permissions/rbac";
 import { isFullAccessRole } from "@/types/auth";
+import { changePasswordSchema } from "@/modules/auth/schemas/auth.schema";
 
 describe("Phase 19: Cross-Module RBAC & Security Boundaries", () => {
   it("grants full HRMS permissions to SUPER_ADMIN, ADMIN, and HR", () => {
@@ -55,5 +56,34 @@ describe("Phase 19: Cross-Module RBAC & Security Boundaries", () => {
     expect(ROLE_PERMISSIONS.ADMIN.length).toBeGreaterThan(ROLE_PERMISSIONS.MANAGER.length);
     expect(ROLE_PERMISSIONS.MANAGER.length).toBeGreaterThan(ROLE_PERMISSIONS.EMPLOYEE.length);
     expect(ROLE_PERMISSIONS.EMPLOYEE.length).toBeGreaterThan(0);
+  });
+
+  it("enforces changePasswordSchema old/new/confirm validation", () => {
+    expect(
+      changePasswordSchema.safeParse({
+        email: "emp@company.com",
+        oldPassword: "OldPassword@1",
+        newPassword: "OldPassword@1",
+        confirmPassword: "OldPassword@1",
+      }).success
+    ).toBe(false);
+
+    expect(
+      changePasswordSchema.safeParse({
+        email: "emp@company.com",
+        oldPassword: "OldPassword@1",
+        newPassword: "NewPassword@2",
+        confirmPassword: "MismatchPassword@2",
+      }).success
+    ).toBe(false);
+
+    expect(
+      changePasswordSchema.safeParse({
+        email: "emp@company.com",
+        oldPassword: "OldPassword@1",
+        newPassword: "NewPassword@2",
+        confirmPassword: "NewPassword@2",
+      }).success
+    ).toBe(true);
   });
 });

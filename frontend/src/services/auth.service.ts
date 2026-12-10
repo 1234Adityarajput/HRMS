@@ -81,3 +81,15 @@ export async function completePasswordReset(params: {
     body: params,
   });
 }
+
+export async function changePasswordWithOldPassword(params: {
+  email: string;
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}) {
+  return apiRequest<{ changed: boolean }>("/api/auth/change-password", {
+    method: "POST",
+    body: params,
+  });
+}
