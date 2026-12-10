@@ -12,7 +12,6 @@ export interface PageHeaderProps {
 
 export function PageHeader({
   title,
-  description,
   badge,
   actions,
   className,
@@ -31,9 +30,6 @@ export function PageHeader({
           </h1>
           {badge}
         </div>
-        {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

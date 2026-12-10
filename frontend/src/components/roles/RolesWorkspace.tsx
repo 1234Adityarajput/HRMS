@@ -111,7 +111,7 @@ export function RolesWorkspace() {
     <div className="space-y-6">
       <PageHeader
         title="Roles & Permissions"
-        description="Configure PostgreSQL-enforced RBAC permissions for ADMIN, MANAGER, and EMPLOYEE"
+        description="Configure role-based access permissions for system roles"
         badge={
           <Badge variant="default">
             <ShieldCheck className="size-3" />

@@ -86,7 +86,7 @@ export function RoleDashboardView({ user }: RoleDashboardViewProps) {
         }
       } catch {
         if (!cancelled) {
-          setError("Failed to load live dashboard metrics from backend.");
+          setError("Failed to load dashboard metrics.");
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -106,7 +106,7 @@ export function RoleDashboardView({ user }: RoleDashboardViewProps) {
     return (
       <ErrorState
         title="Dashboard unavailable"
-        description={error ?? "Unable to load live metrics."}
+        description={error ?? "Unable to load dashboard metrics."}
         onRetry={() => void loadDashboard()}
       />
     );
@@ -117,8 +117,8 @@ export function RoleDashboardView({ user }: RoleDashboardViewProps) {
       <div className="space-y-6">
         <PageHeader
           title={`Welcome back, ${user.name}`}
-          description="Company-wide workforce, organization, and security metrics from PostgreSQL"
-          badge={<Badge variant="default">ADMIN · Live Data</Badge>}
+          description="Company-wide workforce, organization, and security metrics"
+          badge={<Badge variant="default">{user.role}</Badge>}
           actions={
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="outline" size="sm">
@@ -174,7 +174,7 @@ export function RoleDashboardView({ user }: RoleDashboardViewProps) {
             <CardHeader>
               <CardTitle>Department-wise Employee Distribution</CardTitle>
               <CardDescription>
-                Active headcount per department in Neon PostgreSQL
+                Active headcount per department
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -385,7 +385,7 @@ export function RoleDashboardView({ user }: RoleDashboardViewProps) {
       <div className="space-y-6">
         <PageHeader
           title={`Welcome back, ${user.name}`}
-          description="Live overview of your assigned reporting team"
+          description="Overview of your assigned reporting team"
           badge={<Badge variant="default">MANAGER · Team Scope</Badge>}
           actions={
             <Button asChild size="sm">

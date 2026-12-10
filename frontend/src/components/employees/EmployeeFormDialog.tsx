@@ -629,7 +629,7 @@ export function EmployeeFormDialog({
                 <Label htmlFor="skillsText">Skills (comma-separated)</Label>
                 <Input
                   id="skillsText"
-                  placeholder="TypeScript, Next.js, PostgreSQL, AWS"
+                  placeholder="TypeScript, Next.js, Node.js, AWS"
                   {...register("skillsText")}
                 />
               </div>

@@ -95,7 +95,7 @@ export function InitialAdminSetupForm({
             <ShieldAlert className="mt-0.5 size-4 shrink-0" />
             <div>
               <p className="font-semibold">
-                Backend or PostgreSQL Not Connected
+                Backend or Database Not Connected
               </p>
               <p className="mt-0.5">
                 Start the backend service, configure <code>DATABASE_URL</code>{" "}
@@ -112,8 +112,8 @@ export function InitialAdminSetupForm({
             <div>
               <p className="font-semibold">Setup Already Completed</p>
               <p className="mt-1 text-xs">
-                An Administrator account already exists in PostgreSQL. This
-                bootstrap endpoint is permanently locked for security.
+                An Administrator account already exists. This bootstrap
+                endpoint is permanently locked for security.
               </p>
             </div>
           </div>
