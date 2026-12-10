@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuditLogsWorkspace } from "@/components/audit/AuditLogsWorkspace";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AuditLogsPage() {
   const user = await requirePageAuth();
-  if (user.role !== "ADMIN") {
+  if (!isFullAccessRole(user.role)) {
     redirect("/dashboard");
   }
 

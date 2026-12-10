@@ -5,8 +5,21 @@ import {
   hasPermission,
   assertPermission,
 } from "@/lib/permissions/rbac";
+import { isFullAccessRole } from "@/types/auth";
 
 describe("Phase 19: Cross-Module RBAC & Security Boundaries", () => {
+  it("grants full HRMS permissions to SUPER_ADMIN, ADMIN, and HR", () => {
+    for (const fullRole of ["SUPER_ADMIN", "ADMIN", "HR"] as const) {
+      expect(isFullAccessRole(fullRole)).toBe(true);
+      expect(hasPermission(fullRole, PERMISSIONS.EMPLOYEE_MANAGE)).toBe(true);
+      expect(hasPermission(fullRole, PERMISSIONS.DOCUMENT_VERIFY)).toBe(true);
+      expect(hasPermission(fullRole, PERMISSIONS.EXIT_MANAGE)).toBe(true);
+      expect(hasPermission(fullRole, PERMISSIONS.SETTINGS_MANAGE)).toBe(true);
+    }
+    expect(isFullAccessRole("MANAGER")).toBe(false);
+    expect(isFullAccessRole("EMPLOYEE")).toBe(false);
+  });
+
   it("enforces strict separation between ADMIN, MANAGER, and EMPLOYEE permissions", () => {
     // Settlement & Payroll sensitive operations must be ADMIN-only
     expect(hasPermission("ADMIN", PERMISSIONS.SETTLEMENT_MANAGE)).toBe(true);

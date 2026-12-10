@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { Check, FileUp, Plus, X } from "lucide-react";
@@ -34,9 +35,9 @@ export function RegularizationsWorkspace({
 }: {
   user: AuthenticatedUser;
 }) {
-  const canApprove = user.role === "ADMIN" || user.role === "MANAGER";
+  const canApprove = isFullAccessRole(user.role) || user.role === "MANAGER";
   const defaultScope: "self" | "team" | "all" =
-    user.role === "ADMIN" ? "all" : user.role === "MANAGER" ? "team" : "self";
+    isFullAccessRole(user.role) ? "all" : user.role === "MANAGER" ? "team" : "self";
 
   const [tab, setTab] = React.useState<"self" | "approvals">(
     canApprove ? "approvals" : "self"
@@ -382,7 +383,7 @@ export function RegularizationsWorkspace({
         >
           <TabsList>
             <TabsTrigger value="approvals">
-              {user.role === "ADMIN" ? "Company Approvals" : "Team Approvals"}
+              {isFullAccessRole(user.role) ? "Company Approvals" : "Team Approvals"}
             </TabsTrigger>
             <TabsTrigger value="self">My Requests</TabsTrigger>
           </TabsList>

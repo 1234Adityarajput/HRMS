@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
 import { sendNotification } from "@/modules/notifications/services/notification.service";
@@ -82,7 +83,7 @@ export async function listAnnouncements(actor: AuthenticatedUser) {
   const now = new Date();
   const where: Record<string, unknown> = { companyId: company.id };
 
-  if (actor.role !== "ADMIN") {
+  if (!isFullAccessRole(actor.role)) {
     where.status = "PUBLISHED";
     where.OR = [{ expiresAt: null }, { expiresAt: { gt: now } }];
   }

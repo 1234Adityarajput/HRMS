@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import Decimal from "decimal.js";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
@@ -143,7 +144,7 @@ export async function decideBonusForAdmin(
 }
 
 export async function listIncentivesForActor(actor: AuthenticatedUser) {
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.PAYROLL_SALARY_READ);
     return prisma.incentive.findMany({
       orderBy: [{ payMonth: "desc" }, { createdAt: "desc" }],
@@ -272,7 +273,7 @@ export async function listAdvancesAndLoansForActor(
   employeeIdParam?: string
 ) {
   let targetEmpId = actor.employeeId ?? undefined;
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.PAYROLL_ADVANCE_MANAGE);
     targetEmpId = employeeIdParam;
   } else {
@@ -727,7 +728,7 @@ export async function generatePayrollReport(
   rawQuery: Record<string, unknown>
 ) {
   assertPermission(actor.role, PERMISSIONS.REPORTS_PAYROLL);
-  if (actor.role !== "ADMIN") {
+  if (!isFullAccessRole(actor.role)) {
     throw new ForbiddenError("Only authorized payroll administrators may generate payroll reports.");
   }
 

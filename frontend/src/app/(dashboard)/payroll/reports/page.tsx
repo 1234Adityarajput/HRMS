@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PayrollReportsWorkspace } from "@/components/payroll/PayrollReportsWorkspace";
@@ -11,6 +12,6 @@ export const dynamic = "force-dynamic";
 
 export default async function PayrollReportsPage() {
   const user = await requirePageAuth();
-  if (user.role !== "ADMIN") redirect("/payroll");
+  if (!isFullAccessRole(user.role)) redirect("/payroll");
   return <PayrollReportsWorkspace />;
 }

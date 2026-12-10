@@ -31,10 +31,11 @@ export function formatTimeDisplay(
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
+  const effectiveTz = !timeZone || timeZone === "UTC" ? "Asia/Kolkata" : timeZone;
   return new Intl.DateTimeFormat("en-US", {
     hour: "2-digit",
     minute: "2-digit",
-    ...(timeZone ? { timeZone } : {}),
+    timeZone: effectiveTz,
   }).format(d);
 }
 

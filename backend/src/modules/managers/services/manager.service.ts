@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
@@ -94,7 +95,7 @@ export async function getAssignedTeamForActor(
   requestedManagerId?: string,
   includeHistory = false
 ) {
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     return listManagerAssignments(requestedManagerId, includeHistory);
   }
 

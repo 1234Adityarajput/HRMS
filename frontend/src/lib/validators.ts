@@ -107,7 +107,9 @@ export const employeeFormSchema = z.object({
   skillsText: z.string().optional(),
   notes: z.string().trim().max(2000).optional(),
   createUserAccount: z.boolean().default(false),
-  accountRole: z.enum(["ADMIN", "MANAGER", "EMPLOYEE"]).default("EMPLOYEE"),
+  accountRole: z
+    .enum(["SUPER_ADMIN", "ADMIN", "HR", "MANAGER", "EMPLOYEE"])
+    .default("EMPLOYEE"),
   accountPassword: z.string().optional(),
 });
 

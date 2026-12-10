@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -208,7 +209,7 @@ export async function listRegularizationsForActor(
       employeeFilter = { employeeId: { in: subIds } };
     }
   } else {
-    if (actor.role !== "ADMIN") {
+    if (!isFullAccessRole(actor.role)) {
       throw new ForbiddenError(
         "Only administrators can view all company regularization requests."
       );
@@ -265,7 +266,7 @@ async function assertCanReviewEmployeeRequest(
   actor: AuthenticatedUser,
   targetEmployeeId: string
 ) {
-  if (actor.role === "ADMIN") return;
+  if (isFullAccessRole(actor.role)) return;
   if (actor.role === "MANAGER") {
     if (targetEmployeeId === actor.employeeId) {
       throw new ForbiddenError("You cannot approve your own request.");
@@ -641,7 +642,7 @@ export async function listOvertimeRequestsForActor(
 ) {
   const pagination = normalizePagination(rawQuery.page, rawQuery.pageSize);
   const scope =
-    rawQuery.scope ?? (actor.role === "ADMIN" ? "all" : actor.role === "MANAGER" ? "team" : "self");
+    rawQuery.scope ?? (isFullAccessRole(actor.role) ? "all" : actor.role === "MANAGER" ? "team" : "self");
 
   let employeeFilter: Prisma.OvertimeRequestWhereInput = {};
   if (scope === "self" || actor.role === "EMPLOYEE") {
@@ -665,7 +666,7 @@ export async function listOvertimeRequestsForActor(
       };
     }
     employeeFilter = { employeeId: { in: subIds } };
-  } else if (actor.role !== "ADMIN") {
+  } else if (!isFullAccessRole(actor.role)) {
     throw new ForbiddenError("Insufficient permissions for company-wide overtime.");
   }
 

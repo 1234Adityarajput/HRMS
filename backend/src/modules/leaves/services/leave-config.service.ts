@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -299,7 +300,7 @@ export async function toggleLeaveTypeStatus(
 export async function listLeavePolicies(actor: AuthenticatedUser) {
   assertPermission(actor.role, PERMISSIONS.LEAVE_SELF);
   const where: Prisma.LeavePolicyWhereInput =
-    actor.role === "ADMIN" ? {} : { isActive: true };
+    isFullAccessRole(actor.role) ? {} : { isActive: true };
 
   return prisma.leavePolicy.findMany({
     where,
@@ -769,7 +770,7 @@ export async function getBalanceLedgerForActor(
   params: { employeeId?: string; leaveTypeId?: string; year?: number }
 ) {
   const targetEmployeeId = params.employeeId ?? actor.employeeId;
-  if (!targetEmployeeId && actor.role !== "ADMIN") {
+  if (!targetEmployeeId && !isFullAccessRole(actor.role)) {
     throw new BadRequestError("Linked employee profile required.");
   }
 

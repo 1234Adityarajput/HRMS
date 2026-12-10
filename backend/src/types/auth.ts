@@ -1,6 +1,16 @@
-export const SYSTEM_ROLES = ["ADMIN", "MANAGER", "EMPLOYEE"] as const;
+export const SYSTEM_ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN",
+  "HR",
+  "MANAGER",
+  "EMPLOYEE",
+] as const;
 
 export type SystemRole = (typeof SYSTEM_ROLES)[number];
+
+export function isFullAccessRole(role?: string | null): boolean {
+  return role === "SUPER_ADMIN" || role === "ADMIN" || role === "HR";
+}
 
 export type UserAccountStatus =
   | "ACTIVE"

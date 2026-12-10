@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
 import {
@@ -268,7 +269,7 @@ export async function getOrgDashboardForActor(actor: AuthenticatedUser) {
         _count: { select: { members: { where: { isActive: true } } } },
       },
     }),
-    actor.role === "ADMIN"
+    isFullAccessRole(actor.role)
       ? prisma.employeeTransfer.findMany({
           where: { companyId: company.id },
           orderBy: [{ effectiveDate: "desc" }, { createdAt: "desc" }],
@@ -323,7 +324,7 @@ export async function generateOrgReportForActor(
   rawQuery: Record<string, unknown>
 ) {
   assertPermission(actor.role, PERMISSIONS.REPORTS_ORG);
-  if (actor.role !== "ADMIN" && actor.role !== "MANAGER") {
+  if (!isFullAccessRole(actor.role) && actor.role !== "MANAGER") {
     throw new ForbiddenError("Employees cannot generate company organization reports.");
   }
 

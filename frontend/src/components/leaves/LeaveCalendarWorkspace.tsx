@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -26,7 +27,7 @@ export function LeaveCalendarWorkspace({
   user: AuthenticatedUser;
 }) {
   const defaultScope: "self" | "team" | "company" =
-    user.role === "ADMIN" ? "company" : user.role === "MANAGER" ? "team" : "self";
+    isFullAccessRole(user.role) ? "company" : user.role === "MANAGER" ? "team" : "self";
 
   const [viewMode, setViewMode] = React.useState<CalendarViewMode>("month");
   const [scope, setScope] = React.useState<"self" | "team" | "company">(
@@ -83,7 +84,7 @@ export function LeaveCalendarWorkspace({
             endDate: rangeBounds.endDate,
             departmentId: departmentId || undefined,
           }),
-          user.role === "ADMIN"
+          isFullAccessRole(user.role)
             ? fetchDepartments({ pageSize: 50, isActive: true })
             : Promise.resolve(null),
         ]);
@@ -259,12 +260,12 @@ export function LeaveCalendarWorkspace({
               ? "Department Schedule (Approved)"
               : "Team Schedule"}
           </option>
-          {user.role === "ADMIN" ? (
+          {isFullAccessRole(user.role) ? (
             <option value="company">Company-Wide</option>
           ) : null}
         </select>
 
-        {user.role === "ADMIN" && scope === "company" ? (
+        {isFullAccessRole(user.role) && scope === "company" ? (
           <select
             value={departmentId}
             onChange={(e) => {

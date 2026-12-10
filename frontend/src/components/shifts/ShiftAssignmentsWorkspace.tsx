@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { CalendarCheck, Edit, History, Plus } from "lucide-react";
@@ -48,7 +49,7 @@ export function ShiftAssignmentsWorkspace({
 }: {
   user: AuthenticatedUser;
 }) {
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isFullAccessRole(user.role);
   const [assignments, setAssignments] = React.useState<ShiftAssignmentItem[]>(
     []
   );

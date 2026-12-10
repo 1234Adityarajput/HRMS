@@ -764,7 +764,9 @@ export const PERMISSION_DEFINITIONS: Array<{
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly PermissionCode[]> = {
+  SUPER_ADMIN: Object.values(PERMISSIONS),
   ADMIN: Object.values(PERMISSIONS),
+  HR: Object.values(PERMISSIONS),
   MANAGER: [
     PERMISSIONS.DASHBOARD_VIEW,
     PERMISSIONS.COMPANY_READ,

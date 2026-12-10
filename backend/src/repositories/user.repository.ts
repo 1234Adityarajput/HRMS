@@ -45,6 +45,6 @@ export async function updateUserLastLogin(userId: string) {
 
 export async function countAdminUsers(): Promise<number> {
   return prisma.user.count({
-    where: { role: { code: "ADMIN" } },
+    where: { role: { code: { in: ["SUPER_ADMIN", "ADMIN"] } } },
   });
 }

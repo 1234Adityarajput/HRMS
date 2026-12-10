@@ -1,8 +1,7 @@
 import type { SystemRole } from "@/types/auth";
 import type { NavGroupConfig, RoleNavigationMap } from "@/types/navigation";
 
-export const ROLE_NAVIGATION: RoleNavigationMap = {
-  ADMIN: [
+const ADMIN_NAV: NavGroupConfig[] = [
     {
       label: "Overview",
       items: [
@@ -367,7 +366,12 @@ export const ROLE_NAVIGATION: RoleNavigationMap = {
         },
       ],
     },
-  ],
+];
+
+export const ROLE_NAVIGATION: RoleNavigationMap = {
+  SUPER_ADMIN: ADMIN_NAV,
+  ADMIN: ADMIN_NAV,
+  HR: ADMIN_NAV,
   MANAGER: [
     {
       label: "Overview",

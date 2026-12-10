@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { Check, CheckCircle2, Clock, Plus, TrendingUp, X, XCircle } from "lucide-react";
@@ -47,9 +48,9 @@ const SELECT_CLS =
   "flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground outline-none focus-visible:border-ring";
 
 export function OvertimeWorkspace({ user }: { user: AuthenticatedUser }) {
-  const canApprove = user.role === "ADMIN" || user.role === "MANAGER";
+  const canApprove = isFullAccessRole(user.role) || user.role === "MANAGER";
   const defaultScope: "self" | "team" | "all" =
-    user.role === "ADMIN" ? "all" : user.role === "MANAGER" ? "team" : "self";
+    isFullAccessRole(user.role) ? "all" : user.role === "MANAGER" ? "team" : "self";
 
   const [tab, setTab] = React.useState<"self" | "approvals">(
     canApprove ? "approvals" : "self"
@@ -390,7 +391,7 @@ export function OvertimeWorkspace({ user }: { user: AuthenticatedUser }) {
         >
           <TabsList>
             <TabsTrigger value="approvals">
-              {user.role === "ADMIN" ? "Company Approvals" : "Team Approvals"}
+              {isFullAccessRole(user.role) ? "Company Approvals" : "Team Approvals"}
             </TabsTrigger>
             <TabsTrigger value="self">My Requests</TabsTrigger>
           </TabsList>

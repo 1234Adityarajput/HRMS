@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export function EmployeeProfileView({
   employeeId: string;
   user: AuthenticatedUser;
 }) {
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isFullAccessRole(user.role);
   const canUploadPhoto = isAdmin || user.employeeId === employeeId;
 
   const [employee, setEmployee] = React.useState<EmployeeDetail | null>(null);
@@ -511,6 +512,7 @@ export function EmployeeProfileView({
           designations={designations}
           branches={branches}
           managers={managers}
+          currentUserRole={user.role}
           onSaved={(updated) => setEmployee(updated)}
         />
       )}

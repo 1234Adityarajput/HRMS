@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
 import { sendNotification } from "@/modules/notifications/services/notification.service";
@@ -146,7 +147,7 @@ export async function reviewResignation(
     include: { employee: { select: { id: true, userId: true } } },
   });
   if (!req) throw new NotFoundError("Resignation request not found.");
-  if (req.employeeId === actor.employeeId && actor.role !== "ADMIN") {
+  if (req.employeeId === actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You cannot approve or reject your own resignation.");
   }
 
@@ -193,7 +194,7 @@ export async function withdrawResignation(
 ) {
   const req = await prisma.resignationRequest.findUnique({ where: { id } });
   if (!req) throw new NotFoundError("Resignation request not found.");
-  if (req.employeeId !== actor.employeeId && actor.role !== "ADMIN") {
+  if (req.employeeId !== actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You can only withdraw your own resignation.");
   }
   if (req.status === "COMPLETED" || req.status === "WITHDRAWN") {

@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireApiAuth } from "@/middleware/auth-guard";
@@ -10,7 +11,7 @@ export async function DELETE(
 ) {
   try {
     const actor = await requireApiAuth();
-    if (actor.role !== "ADMIN" && actor.role !== "MANAGER") {
+    if (!isFullAccessRole(actor.role) && actor.role !== "MANAGER") {
       throw new ForbiddenError("Admin or Manager access required.");
     }
     const { id } = await context.params;

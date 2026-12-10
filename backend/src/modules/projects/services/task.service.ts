@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
 import { sendNotification } from "@/modules/notifications/services/notification.service";
@@ -681,7 +682,7 @@ export async function updateTaskComment(
   if (!comment) {
     throw new NotFoundError("Comment not found.");
   }
-  if (comment.authorId !== actor.employeeId && actor.role !== "ADMIN") {
+  if (comment.authorId !== actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You can only edit your own comments.");
   }
   return prisma.taskComment.update({
@@ -707,7 +708,7 @@ export async function deleteTaskComment(
   if (!comment) {
     throw new NotFoundError("Comment not found.");
   }
-  if (comment.authorId !== actor.employeeId && actor.role !== "ADMIN") {
+  if (comment.authorId !== actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You can only delete your own comments.");
   }
   await prisma.taskComment.delete({ where: { id: commentId } });

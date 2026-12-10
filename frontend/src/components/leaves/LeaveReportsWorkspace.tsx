@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { BarChart3, FileSpreadsheet, FileText } from "lucide-react";
@@ -149,7 +150,7 @@ export function LeaveReportsWorkspace({
       <PageHeader
         title="Leave Reports & Exports"
         description={
-          user.role === "ADMIN"
+          isFullAccessRole(user.role)
             ? "Company-wide leave utilization, balances, pending requests, and department reports with Excel & PDF export."
             : "Assigned team leave reports with Excel & PDF export."
         }

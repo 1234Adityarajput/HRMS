@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import Link from "next/link";
@@ -47,7 +48,7 @@ const FILTER_SELECT =
   "h-9 rounded-lg border border-input bg-card px-2.5 text-xs text-foreground outline-none focus-visible:border-ring";
 
 export function EmployeesWorkspace({ user }: { user: AuthenticatedUser }) {
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isFullAccessRole(user.role);
   const [employees, setEmployees] = React.useState<EmployeeSummary[]>([]);
   const [pagination, setPagination] = React.useState<ApiPaginationMeta>();
   const [departments, setDepartments] = React.useState<DepartmentSummary[]>([]);
@@ -478,6 +479,7 @@ export function EmployeesWorkspace({ user }: { user: AuthenticatedUser }) {
           designations={designations}
           branches={branches}
           managers={allManagers}
+          currentUserRole={user.role}
           onSaved={() => {
             void loadEmployees();
             void loadMetadata();

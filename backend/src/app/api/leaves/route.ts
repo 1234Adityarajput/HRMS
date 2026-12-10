@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { NextRequest } from "next/server";
 import { requireApiAuth } from "@/middleware/auth-guard";
 import {
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
     const sp = request.nextUrl.searchParams;
     const scopeParam = sp.get("scope");
     const defaultScope =
-      actor.role === "ADMIN" ? "all" : actor.role === "MANAGER" ? "team" : "self";
+      isFullAccessRole(actor.role) ? "all" : actor.role === "MANAGER" ? "team" : "self";
     const scope =
       scopeParam === "self" || scopeParam === "team" || scopeParam === "all"
         ? scopeParam

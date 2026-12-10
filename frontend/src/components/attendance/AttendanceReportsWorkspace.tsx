@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { BarChart3, Download, FileSpreadsheet, FileText } from "lucide-react";
@@ -142,7 +143,7 @@ export function AttendanceReportsWorkspace({
       <PageHeader
         title="Attendance Reports & Exports"
         description={
-          user.role === "ADMIN"
+          isFullAccessRole(user.role)
             ? "Generate company-wide attendance, punctuality, overtime, and regularization reports with Excel & PDF export."
             : "Generate scoped attendance reports for your assigned team with Excel & PDF export."
         }

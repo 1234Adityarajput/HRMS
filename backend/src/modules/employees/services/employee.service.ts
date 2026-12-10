@@ -27,7 +27,7 @@ import {
   listActiveSubordinateIds,
   queryEmployees,
 } from "@/repositories/employee.repository";
-import type { AuthenticatedUser } from "@/types/auth";
+import { isFullAccessRole, type AuthenticatedUser, type SystemRole } from "@/types/auth";
 import {
   BadRequestError,
   ConflictError,
@@ -54,6 +54,68 @@ function sanitizeEmployeeDetail<T extends { avatarStorageKey?: string | null }>(
 const PHOTO_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
+function assertCanAssignAccountRole(actorRole: SystemRole, targetRole: SystemRole) {
+  if (targetRole === "SUPER_ADMIN" || targetRole === "ADMIN") {
+    if (actorRole !== "SUPER_ADMIN") {
+      throw new ForbiddenError(
+        "Only Super Admin can create or manage Admin / Super Admin accounts."
+      );
+    }
+    return;
+  }
+  if (targetRole === "HR") {
+    if (actorRole !== "SUPER_ADMIN" && actorRole !== "ADMIN") {
+      throw new ForbiddenError(
+        "Only Super Admin or Admin can create or manage HR profiles."
+      );
+    }
+  }
+}
+
+async function resolveOrEnsureRole(
+  tx: Prisma.TransactionClient,
+  roleCode: SystemRole
+) {
+  const existing = await tx.role.findUnique({
+    where: { code: roleCode },
+    select: { id: true },
+  });
+  if (existing) return existing;
+
+  const labels: Record<SystemRole, { name: string; description: string }> = {
+    SUPER_ADMIN: {
+      name: "Super Administrator",
+      description: "Root system owner with full HRMS access",
+    },
+    ADMIN: {
+      name: "Administrator",
+      description: "Full administrative access across HRMS",
+    },
+    HR: {
+      name: "HR",
+      description: "Full HRMS access for HR operations",
+    },
+    MANAGER: {
+      name: "Manager",
+      description: "Team leadership access",
+    },
+    EMPLOYEE: {
+      name: "Employee",
+      description: "Self-service employee access",
+    },
+  };
+
+  return tx.role.create({
+    data: {
+      code: roleCode,
+      name: labels[roleCode].name,
+      description: labels[roleCode].description,
+      isSystem: true,
+    },
+    select: { id: true },
+  });
+}
+
 export async function listEmployeesForActor(
   actor: AuthenticatedUser,
   rawQuery: Partial<EmployeeListQuery>
@@ -76,7 +138,7 @@ export async function listEmployeesForActor(
 
   let scopedEmployeeIds: string[] | undefined;
 
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.EMPLOYEE_READ_ALL);
   } else if (actor.role === "MANAGER") {
     assertPermission(actor.role, PERMISSIONS.EMPLOYEE_READ_TEAM);
@@ -148,7 +210,7 @@ export async function getEmployeeDetailForActor(
     throw new NotFoundError("Employee record not found");
   }
 
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     return sanitizeEmployeeDetail(employee);
   }
 
@@ -244,6 +306,10 @@ export async function createEmployee(
   assertPermission(actor.role, PERMISSIONS.EMPLOYEE_MANAGE);
   const input = createEmployeeSchema.parse(rawInput);
 
+  if (input.createUserAccount) {
+    assertCanAssignAccountRole(actor.role, input.accountRole);
+  }
+
   const company = await getPrimaryCompany();
   if (!company) {
     throw new BadRequestError(
@@ -292,13 +358,7 @@ export async function createEmployee(
     let userId: string | null = null;
 
     if (input.createUserAccount && passwordHash) {
-      const role = await tx.role.findUnique({
-        where: { code: input.accountRole },
-        select: { id: true },
-      });
-      if (!role) {
-        throw new BadRequestError(`System role ${input.accountRole} not found`);
-      }
+      const role = await resolveOrEnsureRole(tx, input.accountRole);
 
       const fullName = [input.firstName, input.middleName, input.lastName]
         .filter(Boolean)
@@ -495,11 +555,9 @@ export async function updateEmployee(
 
       let nextRoleId: string | undefined;
       if (input.accountRole && input.accountRole !== existing.user.role.code) {
-        const nextRole = await tx.role.findUnique({
-          where: { code: input.accountRole },
-          select: { id: true },
-        });
-        if (nextRole) nextRoleId = nextRole.id;
+        assertCanAssignAccountRole(actor.role, input.accountRole);
+        const nextRole = await resolveOrEnsureRole(tx, input.accountRole);
+        nextRoleId = nextRole.id;
       }
 
       await tx.user.update({
@@ -631,7 +689,7 @@ export async function uploadEmployeePhoto(
     throw new NotFoundError("Employee record not found");
   }
 
-  const isAdmin = actor.role === "ADMIN";
+  const isAdmin = isFullAccessRole(actor.role);
   const isSelf = actor.employeeId === employeeId;
   if (!isAdmin && !isSelf) {
     throw new ForbiddenError(

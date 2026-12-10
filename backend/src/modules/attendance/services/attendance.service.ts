@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -524,7 +525,7 @@ async function resolveScopeEmployeeFilter(
   actor: AuthenticatedUser,
   requestedEmployeeId?: string
 ): Promise<{ employeeIds?: string[]; empty?: boolean }> {
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     return requestedEmployeeId ? { employeeIds: [requestedEmployeeId] } : {};
   }
 
@@ -661,7 +662,7 @@ export async function getAttendanceDetailsForActor(
     throw new NotFoundError("Attendance record not found");
   }
 
-  if (actor.role === "ADMIN") return record;
+  if (isFullAccessRole(actor.role)) return record;
   if (actor.role === "MANAGER") {
     const isSelf = actor.employeeId === record.employeeId;
     const isSub = actor.employeeId

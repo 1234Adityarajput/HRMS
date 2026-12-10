@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -787,7 +788,7 @@ export async function listLeaveApplicationsForActor(
   }
 
   let managerEmployeeIds: string[] | undefined;
-  if (query.managerId && actor.role === "ADMIN") {
+  if (query.managerId && isFullAccessRole(actor.role)) {
     managerEmployeeIds = await listActiveSubordinateIds(query.managerId);
   }
 
@@ -921,7 +922,7 @@ async function assertCanReviewApplication(
           "Managers cannot approve or reject their own leave request."
         );
       }
-    } else if (actor.role !== "ADMIN") {
+    } else if (!isFullAccessRole(actor.role)) {
       throw new ForbiddenError("Cannot review your own leave request.");
     }
   }
@@ -961,13 +962,13 @@ export async function approveLeaveApplication(
 
   await assertCanReviewApplication(actor, existing, input.isOverride);
 
-  if (existing.status !== "PENDING" && !(actor.role === "ADMIN" && input.isOverride)) {
+  if (existing.status !== "PENDING" && !(isFullAccessRole(actor.role) && input.isOverride)) {
     throw new ConflictError(
       `Only pending leave requests can be approved (current status: ${existing.status}).`
     );
   }
 
-  if (actor.role === "ADMIN" && input.isOverride && (!input.comment || input.comment.trim().length < 5)) {
+  if (isFullAccessRole(actor.role) && input.isOverride && (!input.comment || input.comment.trim().length < 5)) {
     throw new BadRequestError("Admin override requires an explanation comment (min 5 chars).");
   }
 
@@ -1105,7 +1106,7 @@ export async function rejectLeaveApplication(
 
   await assertCanReviewApplication(actor, existing, input.isOverride);
 
-  if (existing.status !== "PENDING" && !(actor.role === "ADMIN" && input.isOverride)) {
+  if (existing.status !== "PENDING" && !(isFullAccessRole(actor.role) && input.isOverride)) {
     throw new ConflictError(
       `Only pending leave requests can be rejected (current status: ${existing.status}).`
     );
@@ -1444,7 +1445,7 @@ export async function requestLeaveCancellation(
     include: LEAVE_APPLICATION_INCLUDE,
   });
   if (!existing) throw new NotFoundError("Leave application not found");
-  if (existing.employeeId !== actor.employeeId && actor.role !== "ADMIN") {
+  if (existing.employeeId !== actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You can only cancel your own approved leave.");
   }
   if (existing.status !== "APPROVED") {
@@ -1452,13 +1453,13 @@ export async function requestLeaveCancellation(
   }
 
   const today = normalizeUtcDateOnly(new Date());
-  if (existing.endDate < today && actor.role !== "ADMIN") {
+  if (existing.endDate < today && !isFullAccessRole(actor.role)) {
     throw new BadRequestError(
       "Already-completed past leave cannot be cancelled directly; contact HR/Admin."
     );
   }
 
-  if (existing.policy && !existing.policy.allowApprovedCancellation && actor.role !== "ADMIN") {
+  if (existing.policy && !existing.policy.allowApprovedCancellation && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError(
       "Cancellation of approved leave is disabled under the active leave policy."
     );
@@ -1470,7 +1471,7 @@ export async function requestLeaveCancellation(
   }
 
   const requiresCancelApproval =
-    actor.role === "ADMIN"
+    isFullAccessRole(actor.role)
       ? false
       : (existing.policy?.requireCancellationApproval ?? true);
 

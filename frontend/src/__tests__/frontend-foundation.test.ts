@@ -41,16 +41,12 @@ describe("Frontend role-based navigation configuration", () => {
       "designations",
       "managers",
       "org-chart",
-      "transfers",
       "org-reports",
       "onboarding",
       "my-attendance",
       "attendance-overview",
       "attendance-history",
-      "shifts",
-      "shift-assignments",
       "regularizations",
-      "overtime",
       "leaves",
       "my-leaves",
       "apply-leave",
@@ -61,18 +57,6 @@ describe("Frontend role-based navigation configuration", () => {
       "leave-balances",
       "leave-reports",
       "timesheets",
-      "payroll-admin",
-      "salary-structures",
-      "employee-salaries",
-      "statutory-compliance",
-      "payroll-process",
-      "payroll-history",
-      "bonuses-incentives",
-      "advances-loans",
-      "payroll-payments",
-      "payslips",
-      "payroll-reports",
-      "projects",
       "performance",
       "recruitment",
       "onboarding",
@@ -87,6 +71,11 @@ describe("Frontend role-based navigation configuration", () => {
       "audit-logs",
       "settings",
     ]);
+
+    expect(getNavigationForRole("SUPER_ADMIN")).toEqual(
+      getNavigationForRole("ADMIN")
+    );
+    expect(getNavigationForRole("HR")).toEqual(getNavigationForRole("ADMIN"));
 
     expect(
       managerItems.filter((i) => i.status === "active").map((i) => i.id)
@@ -107,11 +96,8 @@ describe("Frontend role-based navigation configuration", () => {
       "my-attendance",
       "attendance-overview",
       "attendance-history",
-      "shift-assignments",
       "regularizations",
-      "overtime",
       "reports",
-      "projects",
       "timesheets",
       "performance",
       "announcements",
@@ -128,7 +114,6 @@ describe("Frontend role-based navigation configuration", () => {
       "my-attendance",
       "attendance-history",
       "regularizations",
-      "overtime",
       "my-leaves",
       "apply-leave",
       "leave-history",

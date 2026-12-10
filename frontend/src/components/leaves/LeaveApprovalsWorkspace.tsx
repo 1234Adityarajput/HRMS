@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import Link from "next/link";
@@ -65,7 +66,7 @@ export function LeaveApprovalsWorkspace({
 }: {
   user: AuthenticatedUser;
 }) {
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isFullAccessRole(user.role);
   const scope = isAdmin ? "all" : "team";
 
   const [tab, setTab] = React.useState<"applications" | "cancellations">(

@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -70,7 +71,7 @@ async function assertManagerTeamScope(
   actor: AuthenticatedUser,
   teamId: string
 ) {
-  if (actor.role === "ADMIN") return;
+  if (isFullAccessRole(actor.role)) return;
   if (actor.role !== "MANAGER" || !actor.employeeId) {
     throw new ForbiddenError("You are not authorized to manage teams.");
   }
@@ -422,7 +423,7 @@ export async function updateTeamStatusForActor(
   meta: RequestMetadata = {}
 ) {
   assertPermission(actor.role, PERMISSIONS.TEAM_MANAGE);
-  if (actor.role !== "ADMIN") {
+  if (!isFullAccessRole(actor.role)) {
     throw new ForbiddenError("Only Administrators can activate or deactivate teams.");
   }
   const { isActive } = updateTeamStatusSchema.parse(rawInput);
@@ -741,7 +742,7 @@ export async function listEmployeeTransfersForActor(
   let scopedEmpId = query.employeeId;
   let scopedEmpList: string[] | undefined;
 
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.ORG_TRANSFER_MANAGE);
   } else if (actor.role === "MANAGER") {
     assertPermission(actor.role, PERMISSIONS.EMPLOYEE_READ_TEAM);

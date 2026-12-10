@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireApiAuth } from "@/middleware/auth-guard";
@@ -16,7 +17,7 @@ export async function DELETE(
       select: { id: true, employeeId: true },
     });
     if (!doc) throw new NotFoundError("Document not found.");
-    const isPrivileged = actor.role === "ADMIN" || actor.role === "MANAGER";
+    const isPrivileged = isFullAccessRole(actor.role) || actor.role === "MANAGER";
     if (!isPrivileged && doc.employeeId !== actor.employeeId) {
       throw new ForbiddenError("You cannot delete this document.");
     }

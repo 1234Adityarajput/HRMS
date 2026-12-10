@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { NextRequest } from "next/server";
 import { requireApiAuth } from "@/middleware/auth-guard";
 import {
@@ -52,7 +53,7 @@ export async function DELETE(
 ) {
   try {
     const actor = await requireApiAuth();
-    if (actor.role !== "ADMIN") {
+    if (!isFullAccessRole(actor.role)) {
       return apiError(new Error("Forbidden: Admin access required"));
     }
     const { id } = await context.params;

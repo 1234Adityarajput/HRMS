@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
 import { sendNotification } from "@/modules/notifications/services/notification.service";
@@ -240,7 +241,7 @@ export async function reviewExpenseClaim(
     include: { employee: { select: { id: true, userId: true } } },
   });
   if (!claim) throw new NotFoundError("Expense claim not found.");
-  if (claim.employeeId === actor.employeeId && actor.role !== "ADMIN") {
+  if (claim.employeeId === actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You cannot approve or reject your own claim.");
   }
 

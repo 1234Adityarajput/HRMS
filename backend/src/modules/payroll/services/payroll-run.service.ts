@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import Decimal from "decimal.js";
 import PDFDocument from "pdfkit";
 import type { Prisma } from "@/generated/prisma/client";
@@ -53,7 +54,7 @@ export async function getPayrollDashboardForAdmin(
   filters?: { monthKey?: string; financialYear?: string; departmentId?: string; status?: string }
 ) {
   assertPermission(actor.role, PERMISSIONS.PAYROLL_SALARY_READ);
-  if (actor.role !== "ADMIN") {
+  if (!isFullAccessRole(actor.role)) {
     throw new ForbiddenError("Only authorized payroll administrators can access the payroll dashboard.");
   }
 
@@ -1398,7 +1399,7 @@ export async function listPayslipsForActor(
 ) {
   let targetEmpId = actor.employeeId ?? undefined;
   if (employeeIdParam && employeeIdParam !== actor.employeeId) {
-    if (actor.role !== "ADMIN") {
+    if (!isFullAccessRole(actor.role)) {
       throw new ForbiddenError("Employees and managers can only access their own payslips.");
     }
     assertPermission(actor.role, PERMISSIONS.PAYROLL_SALARY_READ);
@@ -1434,7 +1435,7 @@ export async function getPayslipDetailForActor(
   if (!payslip) throw new NotFoundError("Payslip not found");
 
   if (payslip.employeeId !== actor.employeeId) {
-    if (actor.role !== "ADMIN") {
+    if (!isFullAccessRole(actor.role)) {
       throw new ForbiddenError("You are not authorized to access another employee's payslip.");
     }
     assertPermission(actor.role, PERMISSIONS.PAYROLL_SALARY_READ);

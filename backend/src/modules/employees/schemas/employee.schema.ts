@@ -107,7 +107,9 @@ export const createEmployeeSchema = z.object({
   skills: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
   notes: optionalTrimmed(2000),
   createUserAccount: z.boolean().default(false),
-  accountRole: z.enum(["ADMIN", "MANAGER", "EMPLOYEE"]).default("EMPLOYEE"),
+  accountRole: z
+    .enum(["SUPER_ADMIN", "ADMIN", "HR", "MANAGER", "EMPLOYEE"])
+    .default("EMPLOYEE"),
   accountPassword: passwordPolicySchema.optional(),
 });
 
@@ -129,7 +131,9 @@ export const updateEmployeeSchema = createEmployeeSchema
       .string()
       .trim()
       .refine((val) => !Number.isNaN(Date.parse(val)), "Valid joining date is required"),
-    accountRole: z.enum(["ADMIN", "MANAGER", "EMPLOYEE"]).optional(),
+    accountRole: z
+      .enum(["SUPER_ADMIN", "ADMIN", "HR", "MANAGER", "EMPLOYEE"])
+      .optional(),
   });
 
 export const updateEmployeeStatusSchema = z.object({

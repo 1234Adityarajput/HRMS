@@ -21,9 +21,20 @@ const ROLE_METADATA: Record<
   SystemRole,
   { name: string; description: string }
 > = {
+  SUPER_ADMIN: {
+    name: "Super Administrator",
+    description:
+      "Root system owner with full HRMS access and authority to create Admin and HR accounts",
+  },
   ADMIN: {
     name: "Administrator",
-    description: "Full administrative access across company HRMS operations",
+    description:
+      "Full administrative access across company HRMS operations and HR profile creation",
+  },
+  HR: {
+    name: "HR",
+    description:
+      "Full HRMS operational access across employees, attendance, leaves, onboarding, documents, and exit",
   },
   MANAGER: {
     name: "Manager",
@@ -178,9 +189,9 @@ export async function bootstrapInitialAdmin(
       select: { id: true },
     });
 
-    const adminRoleId = roleMap.get("ADMIN");
+    const adminRoleId = roleMap.get("SUPER_ADMIN") ?? roleMap.get("ADMIN");
     if (!adminRoleId) {
-      throw new Error("Failed to resolve ADMIN role");
+      throw new Error("Failed to resolve SUPER_ADMIN/ADMIN role");
     }
 
     const adminUser = await tx.user.create({

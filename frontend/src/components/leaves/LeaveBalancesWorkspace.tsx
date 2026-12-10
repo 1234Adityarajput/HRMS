@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { SlidersHorizontal } from "lucide-react";
@@ -46,8 +47,8 @@ export function LeaveBalancesWorkspace({
 }: {
   user: AuthenticatedUser;
 }) {
-  const isAdmin = user.role === "ADMIN";
-  const canInspectTeam = user.role === "ADMIN" || user.role === "MANAGER";
+  const isAdmin = isFullAccessRole(user.role);
+  const canInspectTeam = isFullAccessRole(user.role) || user.role === "MANAGER";
 
   const [year, setYear] = React.useState(() => new Date().getUTCFullYear());
   const [selectedEmpId, setSelectedEmpId] = React.useState(

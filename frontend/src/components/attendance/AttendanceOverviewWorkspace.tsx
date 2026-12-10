@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import Link from "next/link";
@@ -71,7 +72,7 @@ export function AttendanceOverviewWorkspace({
 }: {
   user: AuthenticatedUser;
 }) {
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isFullAccessRole(user.role);
   const [date, setDate] = React.useState(() =>
     new Date().toISOString().slice(0, 10)
   );

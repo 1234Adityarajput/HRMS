@@ -19,7 +19,9 @@ datasource db {
 // =============================================================================
 
 enum SystemRole {
+  SUPER_ADMIN
   ADMIN
+  HR
   MANAGER
   EMPLOYEE
 }

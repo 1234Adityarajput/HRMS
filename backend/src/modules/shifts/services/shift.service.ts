@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -536,7 +537,7 @@ export async function getEmployeeShiftAndHistory(
 }
 
 export async function getTeamShiftSchedule(actor: AuthenticatedUser) {
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.SHIFT_MANAGE);
     return prisma.shiftAssignment.findMany({
       where: { isActive: true },

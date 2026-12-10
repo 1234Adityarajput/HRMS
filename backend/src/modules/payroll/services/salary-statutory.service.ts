@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -561,7 +562,7 @@ export async function getEmployeeSalaryHistoryForActor(
   }
 
   if (targetEmployeeId !== actor.employeeId) {
-    if (actor.role !== "ADMIN") {
+    if (!isFullAccessRole(actor.role)) {
       throw new ForbiddenError(
         "You are not authorized to access another employee's confidential salary records."
       );
@@ -637,7 +638,7 @@ export async function getEmployeeSalaryHistoryForActor(
 
 export async function listEmployeeSalariesForAdmin(actor: AuthenticatedUser) {
   assertPermission(actor.role, PERMISSIONS.PAYROLL_SALARY_READ);
-  if (actor.role !== "ADMIN") {
+  if (!isFullAccessRole(actor.role)) {
     throw new ForbiddenError("Only authorized payroll administrators may view company salaries.");
   }
 
@@ -823,10 +824,10 @@ export async function listTaxDeclarationsForActor(
   financialYear?: string
 ) {
   const targetId = employeeId ?? actor.employeeId;
-  if (actor.role !== "ADMIN" && targetId !== actor.employeeId) {
+  if (!isFullAccessRole(actor.role) && targetId !== actor.employeeId) {
     throw new ForbiddenError("Cannot view another employee's tax declarations.");
   }
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.PAYROLL_SALARY_READ);
   } else {
     assertPermission(actor.role, PERMISSIONS.PAYROLL_SELF);

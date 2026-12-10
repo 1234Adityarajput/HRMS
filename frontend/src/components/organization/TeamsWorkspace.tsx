@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import { Edit, Eye, Plus, Power, Trash2, UserMinus, UserPlus, Users } from "lucide-react";
@@ -45,8 +46,8 @@ const SELECT_CLASS =
   "flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground outline-none focus-visible:border-ring";
 
 export function TeamsWorkspace({ role }: { role: SystemRole }) {
-  const isAdmin = role === "ADMIN";
-  const canManage = role === "ADMIN" || role === "MANAGER";
+  const isAdmin = isFullAccessRole(role);
+  const canManage = isFullAccessRole(role) || role === "MANAGER";
 
   const [teams, setTeams] = React.useState<TeamItem[]>([]);
   const [departments, setDepartments] = React.useState<DepartmentSummary[]>([]);

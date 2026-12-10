@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/db/prisma";
 import { findEmployeeByUserId, listActiveSubordinateIds } from "@/repositories/employee.repository";
-import type { AuthenticatedUser } from "@/types/auth";
+import { isFullAccessRole, type AuthenticatedUser } from "@/types/auth";
 
 export async function getDashboardForActor(actor: AuthenticatedUser) {
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     const [
       totalEmployees,
       activeEmployees,

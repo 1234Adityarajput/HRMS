@@ -1,4 +1,5 @@
 "use client";
+import { isFullAccessRole } from "@/types/auth";
 
 import * as React from "react";
 import {
@@ -60,7 +61,7 @@ export function AttendanceHistoryWorkspace({
   const [error, setError] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
 
-  const canSeeOthers = user.role === "ADMIN" || user.role === "MANAGER";
+  const canSeeOthers = isFullAccessRole(user.role) || user.role === "MANAGER";
 
   const triggerReload = React.useCallback(() => {
     setIsLoading(true);
@@ -235,7 +236,7 @@ export function AttendanceHistoryWorkspace({
       <PageHeader
         title="Attendance History"
         description={
-          user.role === "ADMIN"
+          isFullAccessRole(user.role)
             ? "Company-wide daily attendance records, filters, and monthly summaries."
             : user.role === "MANAGER"
               ? "Your personal and assigned team attendance records."

@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
 import { getPrimaryCompany } from "@/repositories/company.repository";
@@ -37,7 +38,7 @@ export async function listFeedbackRequests(actor: AuthenticatedUser) {
       improvements: res.improvements,
       submittedAt: res.submittedAt,
       reviewer:
-        req.isAnonymous && actor.role !== "ADMIN" ? null : res.reviewer,
+        req.isAnonymous && !isFullAccessRole(actor.role) ? null : res.reviewer,
     })),
   }));
 }

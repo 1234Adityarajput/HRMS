@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employeeFormSchema, passwordPolicySchema } from "@/lib/validators";
 import { createEmployee, updateEmployee } from "@/services/hrms.service";
+import type { SystemRole } from "@/types/auth";
 import type {
   BranchItem,
   DepartmentSummary,
@@ -38,6 +39,7 @@ export interface EmployeeFormDialogProps {
   designations: DesignationSummary[];
   branches: BranchItem[];
   managers: EmployeeSummary[];
+  currentUserRole?: SystemRole;
   onSaved: (employee: EmployeeDetail) => void;
 }
 
@@ -53,8 +55,12 @@ export function EmployeeFormDialog({
   designations,
   branches,
   managers,
+  currentUserRole,
   onSaved,
 }: EmployeeFormDialogProps) {
+  const canCreateAdmin = currentUserRole === "SUPER_ADMIN";
+  const canCreateHr =
+    currentUserRole === "SUPER_ADMIN" || currentUserRole === "ADMIN";
   const primaryManagerId =
     initialEmployee?.managers.find((m) => m.reportingType === "PRIMARY")
       ?.manager.id ?? "";
@@ -666,7 +672,13 @@ export function EmployeeFormDialog({
                         >
                           <option value="EMPLOYEE">EMPLOYEE</option>
                           <option value="MANAGER">MANAGER</option>
-                          <option value="ADMIN">ADMIN</option>
+                          {canCreateHr && <option value="HR">HR</option>}
+                          {canCreateAdmin && (
+                            <>
+                              <option value="ADMIN">ADMIN</option>
+                              <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                            </>
+                          )}
                         </select>
                       </div>
                       <div className="space-y-1.5">
@@ -699,7 +711,13 @@ export function EmployeeFormDialog({
                     >
                       <option value="EMPLOYEE">EMPLOYEE</option>
                       <option value="MANAGER">MANAGER</option>
-                      <option value="ADMIN">ADMIN</option>
+                      {canCreateHr && <option value="HR">HR</option>}
+                      {canCreateAdmin && (
+                        <>
+                          <option value="ADMIN">ADMIN</option>
+                          <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                        </>
+                      )}
                     </select>
                   </div>
                 )

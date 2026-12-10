@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/modules/audit/services/audit.service";
 import { sendNotification } from "@/modules/notifications/services/notification.service";
@@ -277,7 +278,7 @@ export async function updateTimesheetEntry(
   if (!existing) {
     throw new NotFoundError("Timesheet entry not found.");
   }
-  if (existing.employeeId !== actor.employeeId && actor.role !== "ADMIN") {
+  if (existing.employeeId !== actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You can only edit your own timesheet entries.");
   }
   if (
@@ -347,7 +348,7 @@ export async function deleteTimesheetEntry(
   if (!existing) {
     throw new NotFoundError("Timesheet entry not found.");
   }
-  if (existing.employeeId !== actor.employeeId && actor.role !== "ADMIN") {
+  if (existing.employeeId !== actor.employeeId && !isFullAccessRole(actor.role)) {
     throw new ForbiddenError("You can only delete your own timesheet entries.");
   }
   if (existing.status === "APPROVED" || existing.status === "SUBMITTED") {

@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions/rbac";
@@ -20,7 +21,7 @@ export async function getLeaveDashboardForActor(actor: AuthenticatedUser) {
   const company = await getPrimaryCompany();
   if (!company) throw new BadRequestError("Company record not found");
 
-  if (actor.role === "ADMIN") {
+  if (isFullAccessRole(actor.role)) {
     assertPermission(actor.role, PERMISSIONS.LEAVE_READ_ALL);
 
     const [
@@ -308,7 +309,7 @@ export async function getLeaveCalendarForActor(
 
   const requestedScope =
     params.scope ??
-    (actor.role === "ADMIN" ? "company" : actor.role === "MANAGER" ? "team" : "self");
+    (isFullAccessRole(actor.role) ? "company" : actor.role === "MANAGER" ? "team" : "self");
 
   const appWhere: Prisma.LeaveApplicationWhereInput = {
     companyId: company.id,
@@ -316,7 +317,7 @@ export async function getLeaveCalendarForActor(
     endDate: { gte: rangeStart },
   };
 
-  if (actor.role === "ADMIN" && requestedScope === "company") {
+  if (isFullAccessRole(actor.role) && requestedScope === "company") {
     assertPermission(actor.role, PERMISSIONS.LEAVE_READ_ALL);
     appWhere.status = { in: ["APPROVED", "PENDING"] };
     if (params.departmentId) {
@@ -381,7 +382,7 @@ export async function getLeaveCalendarForActor(
   // Privacy guard: do not expose private leave reasons to unauthorized peers
   const events = applications.map((a) => {
     const canSeeReason =
-      actor.role === "ADMIN" ||
+      isFullAccessRole(actor.role) ||
       actor.role === "MANAGER" ||
       a.employeeId === actor.employeeId;
 

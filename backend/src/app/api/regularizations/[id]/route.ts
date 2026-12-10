@@ -1,3 +1,4 @@
+import { isFullAccessRole } from "@/types/auth";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireApiAuth } from "@/middleware/auth-guard";
@@ -20,7 +21,7 @@ export async function DELETE(
       throw new NotFoundError("Regularization request not found.");
     }
 
-    const isPrivileged = actor.role === "ADMIN" || actor.role === "MANAGER";
+    const isPrivileged = isFullAccessRole(actor.role) || actor.role === "MANAGER";
     const isOwnerPending =
       actor.employeeId === existing.employeeId && existing.status === "PENDING";
 
