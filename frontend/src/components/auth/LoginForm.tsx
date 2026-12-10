@@ -6,14 +6,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -70,10 +68,9 @@ export function LoginForm() {
             className="size-10 shrink-0 rounded-full object-cover shadow-xs"
           />
           <div>
-            <CardTitle className="text-xl">Enterprise HRMS</CardTitle>
-            <CardDescription>
-              Sign in to your corporate workspace
-            </CardDescription>
+            <CardTitle className="text-xl">
+              Black Grapes&apos;s Softtech HRMS
+            </CardTitle>
           </div>
         </div>
       </CardHeader>
@@ -174,24 +171,6 @@ export function LoginForm() {
             <ArrowRight className="size-4" />
           </Button>
         </CardContent>
-
-        <CardFooter className="flex flex-col gap-3 border-t border-border/70 bg-muted/30 px-6 py-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2 text-center">
-            <ShieldCheck className="size-4 shrink-0 text-primary" />
-            <span>
-              Authenticated against backend Auth.js RBAC &amp; audit APIs.
-            </span>
-          </div>
-          <p className="text-center">
-            Deploying for the first time?{" "}
-            <Link
-              href="/setup"
-              className="font-semibold text-primary hover:underline"
-            >
-              Initialize Administrator
-            </Link>
-          </p>
-        </CardFooter>
       </form>
     </Card>
   );
